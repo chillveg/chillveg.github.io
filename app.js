@@ -252,15 +252,114 @@
     }
   }
 
+  function fitSinglePhoto(imgEl) {
+    if (!imgEl || !imgEl.naturalWidth || !imgEl.naturalHeight) return;
+    var vw = window.innerWidth || 1024;
+    var vh = window.innerHeight || 768;
+    var isPortrait = vh > vw;
+
+    // 計算安全顯示空間（避開頂部 Logo 列同底部資訊／QR 列）
+    var topPad = isPortrait ? Math.round(vh * 0.11) : Math.round(vh * 0.12);
+    var botPad = isPortrait ? Math.round(vh * 0.24) : Math.round(vh * 0.18);
+    var sidePad = isPortrait ? Math.round(vw * 0.05) : Math.round(vw * 0.07);
+
+    if (topPad < 74) topPad = 74;
+    if (botPad < 135) botPad = 135;
+    if (sidePad < 20) sidePad = 20;
+
+    var availW = Math.max(180, vw - sidePad * 2);
+    var availH = Math.max(180, vh - topPad - botPad);
+
+    // 按相片原始長闊比自動等比例放大或縮小，絕不變形、絕不裁切
+    var imgRatio = imgEl.naturalWidth / imgEl.naturalHeight;
+    var boxRatio = availW / availH;
+    var fitW, fitH;
+    if (imgRatio > boxRatio) {
+      fitW = availW;
+      fitH = availW / imgRatio;
+    } else {
+      fitH = availH;
+      fitW = availH * imgRatio;
+    }
+
+    imgEl.style.width = Math.round(fitW) + 'px';
+    imgEl.style.height = Math.round(fitH) + 'px';
+    imgEl.style.maxWidth = 'none';
+    imgEl.style.maxHeight = 'none';
+
+    var cell = imgEl.parentNode;
+    if (cell && cell.style) {
+      cell.style.paddingTop = topPad + 'px';
+      cell.style.paddingBottom = botPad + 'px';
+      cell.style.paddingLeft = sidePad + 'px';
+      cell.style.paddingRight = sidePad + 'px';
+    }
+  }
+
+  function applyResponsiveUI() {
+    var vw = window.innerWidth || 1024;
+    var vh = window.innerHeight || 768;
+    var shortSide = Math.min(vw, vh);
+    var isPortrait = vh > vw;
+
+    // 根據螢幕短邊計算等比例縮放係數（以 768px 傳統 iPad 為 1.0 基準）
+    var uiScale = shortSide / 768;
+    if (uiScale < 0.68) uiScale = 0.68;
+    if (uiScale > 1.32) uiScale = 1.32;
+
+    // QR Code 尺寸跟螢幕自動微調（確保手機直屏唔逼爆，大 Mon 又夠大好掃）
+    var qrSize = Math.round(142 * uiScale);
+    if (vw <= 480) qrSize = Math.min(qrSize, 96);
+    else if (vw <= 780) qrSize = Math.min(qrSize, 122);
+    if (qrSize < 84) qrSize = 84;
+    if (qrSize > 176) qrSize = 176;
+
+    if (qrMiniWrap) {
+      qrMiniWrap.style.width = qrSize + 'px';
+      qrMiniWrap.style.height = qrSize + 'px';
+      var qrInner = qrMiniWrap.firstChild;
+      if (qrInner && qrInner.style) {
+        qrInner.style.width = qrSize + 'px';
+        qrInner.style.height = qrSize + 'px';
+      }
+    }
+
+    // 品牌 Logo 與字體自動等比例縮放
+    var brandLogo = document.getElementById('brand-logo');
+    var logoSize = Math.round(52 * uiScale);
+    if (logoSize < 38) logoSize = 38;
+    if (logoSize > 68) logoSize = 68;
+    if (brandLogo) {
+      brandLogo.style.width = logoSize + 'px';
+      brandLogo.style.height = logoSize + 'px';
+    }
+
+    if (captionEl) {
+      captionEl.style.fontSize = Math.round(25 * uiScale) + 'px';
+    }
+    if (subtitleEl) {
+      subtitleEl.style.fontSize = Math.round(15 * uiScale) + 'px';
+    }
+
+    // 底部左側文字自動避開右側按鈕＋QR 卡片闊度
+    var bottomLeft = document.querySelector('.bottom-left');
+    if (bottomLeft) {
+      if (isPortrait && vw <= 680) {
+        bottomLeft.style.right = '16px';
+        bottomLeft.style.bottom = (qrSize + 58) + 'px';
+      } else {
+        bottomLeft.style.right = (qrSize + 225) + 'px';
+        bottomLeft.style.bottom = '14px';
+      }
+    }
+  }
+
   function updateFrameBounds() {
+    applyResponsiveUI();
     var imgs = document.querySelectorAll('.slide-photo');
-    var isSmall = window.innerWidth <= 780;
-    var maxH = Math.max(220, window.innerHeight - (isSmall ? 235 : 215)) + 'px';
-    var maxW = Math.max(220, window.innerWidth - (isSmall ? 36 : 80)) + 'px';
     var k;
     for (k = 0; k < imgs.length; k++) {
-      imgs[k].style.maxHeight = maxH;
-      imgs[k].style.maxWidth = maxW;
+      fitSinglePhoto(imgs[k]);
     }
   }
 
@@ -521,8 +620,14 @@
         imgDiv.style.backgroundImage = 'none';
       }
       if (photoImg) {
+        photoImg.onload = function () {
+          fitSinglePhoto(photoImg);
+        };
         photoImg.src = item.src;
         photoImg.alt = item.caption || 'Chillveg';
+        if (photoImg.complete && photoImg.naturalWidth) {
+          fitSinglePhoto(photoImg);
+        }
       }
       if (currentTheme === 'dark' && displayMode !== 'cover') {
         ambDiv.style.backgroundImage = bgUrl;
