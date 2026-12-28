@@ -371,7 +371,7 @@
       var elapsed = (new Date()).getTime() - progressStartTime;
       var pct = Math.min(100, (elapsed / intervalMs) * 100);
       progressFill.style.width = pct.toFixed(1) + '%';
-    }, 120);
+    }, 500);
   }
 
   function stopProgressBar() {
@@ -518,7 +518,11 @@
         photoImg.src = item.src;
         photoImg.alt = item.caption || 'Chillveg';
       }
-      ambDiv.style.backgroundImage = bgUrl;
+      if (currentTheme === 'dark' && displayMode !== 'cover') {
+        ambDiv.style.backgroundImage = bgUrl;
+      } else {
+        ambDiv.style.backgroundImage = 'none';
+      }
 
       addClass(incoming, 'active');
       removeClass(outgoing, 'active');
