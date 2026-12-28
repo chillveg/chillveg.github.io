@@ -365,7 +365,13 @@
   function startProgressBar() {
     stopProgressBar();
     progressStartTime = (new Date()).getTime();
+    progressFill.style.webkitTransition = 'none';
+    progressFill.style.transition = 'none';
     progressFill.style.width = '0%';
+    // 強制重排後再開啟平滑過渡，避免進度條倒退動畫
+    void progressFill.offsetWidth;
+    progressFill.style.webkitTransition = 'width 0.45s linear';
+    progressFill.style.transition = 'width 0.45s linear';
     progressRafTimer = setInterval(function () {
       if (isPaused || isZoomed || isModalOpen || isAdminOpen || isPinOpen) return;
       var elapsed = (new Date()).getTime() - progressStartTime;
