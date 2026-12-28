@@ -33,6 +33,7 @@ window.KIOSK_CONFIG = {
   showWebsiteButton: true,     // true = 顯示「瀏覽網店」按鈕 | false = 隱藏
 
   // 5. 24 小時穩定性保護（針對舊 iPad 記憶體優化）
+  adminPin: '2828',            // 店員設定密碼（撳右上角齒輪後輸入）
   idleResumeSeconds: 30,       // 客人按暫停或開咗 QR Code 後，幾多秒無人操作就自動恢復播相
   autoReloadHours: 4,          // 每隔幾多小時自動重新整理頁面（清理記憶體＋自動讀取新相）
 

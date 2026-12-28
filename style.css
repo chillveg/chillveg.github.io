@@ -678,6 +678,107 @@ html, body {
   display: none !important;
 }
 
+/* ---------- 店員密碼輸入視窗 ---------- */
+.pin-modal {
+  display: none;
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 65;
+}
+
+.pin-modal.open {
+  display: block;
+}
+
+.pin-card {
+  position: relative;
+  width: 310px;
+  max-width: 90%;
+  margin: 70px auto 0 auto;
+  background-color: #FBF9F4;
+  color: #1A241C;
+  border-radius: 22px;
+  padding: 24px 22px 20px 22px;
+  text-align: center;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+  z-index: 66;
+}
+
+.pin-title {
+  font-size: 19px;
+  font-weight: 700;
+  color: #214427;
+}
+
+.pin-dots {
+  margin: 18px 0 6px 0;
+}
+
+.pin-dot {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin: 0 8px;
+  border-radius: 50%;
+  border: 2px solid #4E8A57;
+  background-color: transparent;
+}
+
+.pin-dot.filled {
+  background-color: #4E8A57;
+}
+
+.pin-error {
+  height: 18px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #C94A38;
+  margin-bottom: 10px;
+}
+
+.pin-keypad {
+  margin: 0 auto;
+}
+
+.pin-row {
+  margin-bottom: 10px;
+}
+
+.pin-key {
+  display: inline-block;
+  width: 72px;
+  height: 54px;
+  margin: 0 5px;
+  line-height: 52px;
+  font-size: 22px;
+  font-weight: 700;
+  color: #1F2E22;
+  background-color: #EFECE4;
+  border: 1px solid #DDD8CC;
+  border-radius: 14px;
+  cursor: pointer;
+  outline: none;
+  vertical-align: middle;
+}
+
+.pin-key:active {
+  background-color: #4E8A57;
+  color: #FFFFFF;
+}
+
+.pin-key-fn {
+  font-size: 15px;
+  color: #4C5A4E;
+}
+
+.pin-cancel-btn {
+  margin-top: 8px;
+  width: 140px;
+}
+
 /* ---------- 店員價錢管理面板 ---------- */
 .admin-modal {
   display: none;

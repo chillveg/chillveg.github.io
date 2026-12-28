@@ -121,6 +121,12 @@
 
   // 店員管理面板 DOM
   var btnSettings = document.getElementById('btn-settings');
+  var pinModal = document.getElementById('pin-modal');
+  var pinBackdrop = document.getElementById('pin-backdrop');
+  var pinDotsEl = document.getElementById('pin-dots');
+  var pinErrorEl = document.getElementById('pin-error');
+  var pinKeypadEl = document.getElementById('pin-keypad');
+  var pinCancelBtn = document.getElementById('pin-cancel-btn');
   var adminModal = document.getElementById('admin-modal');
   var adminBackdrop = document.getElementById('admin-backdrop');
   var adminCloseX = document.getElementById('admin-close-x');
@@ -135,7 +141,10 @@
   var activeLayerIsA = true;
   var isPaused = false;
   var isModalOpen = false;
+  var isPinOpen = false;
   var isAdminOpen = false;
+  var pinBuffer = '';
+  var requiredPin = String(cfg.adminPin || '2828');
   var draftShowPrice = true;
   var slideTimer = null;
   var idleResumeTimer = null;
@@ -284,7 +293,7 @@
     progressStartTime = (new Date()).getTime();
     progressFill.style.width = '0%';
     progressRafTimer = setInterval(function () {
-      if (isPaused || isModalOpen || isAdminOpen) return;
+      if (isPaused || isModalOpen || isAdminOpen || isPinOpen) return;
       var elapsed = (new Date()).getTime() - progressStartTime;
       var pct = Math.min(100, (elapsed / intervalMs) * 100);
       progressFill.style.width = pct.toFixed(1) + '%';
@@ -367,7 +376,7 @@
       clearTimeout(slideTimer);
       slideTimer = null;
     }
-    if (isPaused || isModalOpen || isAdminOpen) {
+    if (isPaused || isModalOpen || isAdminOpen || isPinOpen) {
       stopProgressBar();
       return;
     }
@@ -419,7 +428,7 @@
   }
 
   function goManual(delta) {
-    if (isModalOpen || isAdminOpen) return;
+    if (isModalOpen || isAdminOpen || isPinOpen) return;
     if (isPaused) {
       resetIdleResume();
     }
@@ -470,7 +479,83 @@
     }
   }
 
-  // 8. 店員價錢管理面板
+  // 8. 店員密碼與價錢管理面板
+  function renderPinDots() {
+    var dots = pinDotsEl.querySelectorAll('.pin-dot');
+    var k;
+    for (k = 0; k < dots.length; k++) {
+      if (k < pinBuffer.length) {
+        addClass(dots[k], 'filled');
+      } else {
+        removeClass(dots[k], 'filled');
+      }
+    }
+  }
+
+  function openPinModal() {
+    if (!requiredPin) {
+      openAdminModal();
+      return;
+    }
+    if (isModalOpen) closeQrModal();
+    isPinOpen = true;
+    pinBuffer = '';
+    pinErrorEl.innerHTML = '';
+    renderPinDots();
+    addClass(pinModal, 'open');
+    pinModal.setAttribute('aria-hidden', 'false');
+    if (slideTimer) {
+      clearTimeout(slideTimer);
+      slideTimer = null;
+    }
+    stopProgressBar();
+  }
+
+  function closePinModal(resumeSlides) {
+    isPinOpen = false;
+    pinBuffer = '';
+    removeClass(pinModal, 'open');
+    pinModal.setAttribute('aria-hidden', 'true');
+    if (resumeSlides !== false && !isAdminOpen) {
+      if (!isPaused) {
+        scheduleNextSlide();
+      } else {
+        resetIdleResume();
+      }
+    }
+  }
+
+  function handlePinKey(key) {
+    if (!isPinOpen) return;
+    pinErrorEl.innerHTML = '';
+    if (key === 'clear') {
+      pinBuffer = '';
+      renderPinDots();
+      return;
+    }
+    if (key === 'back') {
+      pinBuffer = pinBuffer.slice(0, -1);
+      renderPinDots();
+      return;
+    }
+    if (pinBuffer.length >= requiredPin.length) return;
+    pinBuffer += key;
+    renderPinDots();
+
+    if (pinBuffer.length === requiredPin.length) {
+      if (pinBuffer === requiredPin) {
+        closePinModal(false);
+        openAdminModal();
+      } else {
+        pinErrorEl.innerHTML = '密碼錯誤，請重試';
+        setTimeout(function () {
+          pinBuffer = '';
+          renderPinDots();
+        }, 350);
+      }
+    }
+  }
+
   function renderAdminToggleBtn() {
     if (draftShowPrice) {
       addClass(adminPriceToggle, 'on');
@@ -552,11 +637,32 @@
 
   // 9. 綁定事件
   function bindEvents() {
-    // 右上角半透明齒輪設定按鈕
+    // 右上角半透明齒輪設定按鈕（需先輸入密碼）
     if (btnSettings) {
       btnSettings.addEventListener('click', function (e) {
         if (e && e.stopPropagation) e.stopPropagation();
-        openAdminModal();
+        openPinModal();
+      }, false);
+    }
+
+    // 密碼鍵盤事件
+    if (pinKeypadEl) {
+      pinKeypadEl.addEventListener('click', function (e) {
+        var target = e.target || e.srcElement;
+        var key = target && target.getAttribute ? target.getAttribute('data-key') : null;
+        if (key) {
+          handlePinKey(key);
+        }
+      }, false);
+    }
+    if (pinCancelBtn) {
+      pinCancelBtn.addEventListener('click', function () {
+        closePinModal(true);
+      }, false);
+    }
+    if (pinBackdrop) {
+      pinBackdrop.addEventListener('click', function () {
+        closePinModal(true);
       }, false);
     }
 
@@ -568,7 +674,7 @@
         if (brandTapTimer) clearTimeout(brandTapTimer);
         if (brandTapCount >= 5) {
           brandTapCount = 0;
-          openAdminModal();
+          openPinModal();
         } else {
           brandTapTimer = setTimeout(function () {
             brandTapCount = 0;

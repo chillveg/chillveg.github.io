@@ -121,6 +121,44 @@
       </div>
     </div>
 
+    <!-- 店員密碼輸入視窗 -->
+    <div id="pin-modal" class="pin-modal" role="dialog" aria-hidden="true">
+      <div id="pin-backdrop" class="qr-modal-backdrop"></div>
+      <div class="pin-card">
+        <div class="pin-title">請輸入店員密碼</div>
+        <div id="pin-dots" class="pin-dots">
+          <span class="pin-dot"></span>
+          <span class="pin-dot"></span>
+          <span class="pin-dot"></span>
+          <span class="pin-dot"></span>
+        </div>
+        <div id="pin-error" class="pin-error"></div>
+        <div id="pin-keypad" class="pin-keypad">
+          <div class="pin-row">
+            <button type="button" class="pin-key" data-key="1">1</button>
+            <button type="button" class="pin-key" data-key="2">2</button>
+            <button type="button" class="pin-key" data-key="3">3</button>
+          </div>
+          <div class="pin-row">
+            <button type="button" class="pin-key" data-key="4">4</button>
+            <button type="button" class="pin-key" data-key="5">5</button>
+            <button type="button" class="pin-key" data-key="6">6</button>
+          </div>
+          <div class="pin-row">
+            <button type="button" class="pin-key" data-key="7">7</button>
+            <button type="button" class="pin-key" data-key="8">8</button>
+            <button type="button" class="pin-key" data-key="9">9</button>
+          </div>
+          <div class="pin-row">
+            <button type="button" class="pin-key pin-key-fn" data-key="clear">清除</button>
+            <button type="button" class="pin-key" data-key="0">0</button>
+            <button type="button" class="pin-key pin-key-fn" data-key="back">&#9003;</button>
+          </div>
+        </div>
+        <button type="button" id="pin-cancel-btn" class="modal-btn modal-btn-secondary pin-cancel-btn">取消</button>
+      </div>
+    </div>
+
     <!-- 店員價錢管理面板（連按左上角 Chillveg 標誌 5 下開啟） -->
     <div id="admin-modal" class="admin-modal" role="dialog" aria-hidden="true">
       <div id="admin-backdrop" class="qr-modal-backdrop"></div>
