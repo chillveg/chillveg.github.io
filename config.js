@@ -26,7 +26,7 @@ window.KIOSK_CONFIG = {
   transitionMs: 900,           // 淡入淡出轉場速度（毫秒，舊 iPad 建議 800 - 1000）
   displayMode: 'contain',      // 'contain' = 完整顯示整張相唔裁切（最啱花束相）
                                // 'cover'   = 填滿成個畫面（可能會裁切少少邊緣）
-  showClock: true,             // true = 右上角顯示時間 | false = 隱藏
+  showClock: false,            // true = 右上角顯示時間 | false = 隱藏
   showCaption: true,           // true = 左下角顯示相片標題 | false = 隱藏
   showPrice: true,             // true = 顯示價錢 | false = 隱藏價錢（亦可於網頁內即時切換）
   showQrCorner: true,          // true = 右下角顯示 QR Code | false = 隱藏
