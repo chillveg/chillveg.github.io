@@ -7,6 +7,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Chillveg">
   <meta name="format-detection" content="telephone=no">
+  <link rel="apple-touch-icon" href="logo.png">
+  <link rel="icon" type="image/png" href="logo.png">
   <title>Chillveg 智能展示相簿</title>
   <link rel="stylesheet" href="style.css">
 </head>
@@ -41,8 +43,8 @@
 
     <!-- 頂部品牌與時鐘列 -->
     <header id="top-bar" class="top-bar">
-      <div id="brand-box" class="brand-box" title="連按 5 下開啟店員價錢管理">
-        <div class="brand-dot"></div>
+      <div id="brand-box" class="brand-box" title="Chillveg">
+        <img id="brand-logo" class="brand-logo-img" src="logo.png" alt="Chillveg">
         <div class="brand-text">
           <div id="brand-name" class="brand-name">Chillveg</div>
           <div id="brand-tagline" class="brand-tagline">Stay Chill, Eat healthy Veg!</div>
@@ -174,6 +176,25 @@
             <div class="admin-toggle-desc">關閉後畫面只會顯示款式名，不會顯示價錢</div>
           </div>
           <button type="button" id="admin-price-toggle" class="admin-toggle-btn on">已開啟</button>
+        </div>
+
+        <div class="admin-option-row">
+          <div class="admin-option-label">每張相停留速度</div>
+          <div id="admin-speed-group" class="admin-pill-group">
+            <button type="button" class="admin-pill-btn" data-sec="4">4秒</button>
+            <button type="button" class="admin-pill-btn" data-sec="6">6秒</button>
+            <button type="button" class="admin-pill-btn" data-sec="8">8秒</button>
+            <button type="button" class="admin-pill-btn" data-sec="10">10秒</button>
+            <button type="button" class="admin-pill-btn" data-sec="15">15秒</button>
+          </div>
+        </div>
+
+        <div class="admin-option-row">
+          <div class="admin-option-label">相片顯示模式</div>
+          <div id="admin-mode-group" class="admin-pill-group">
+            <button type="button" class="admin-pill-btn" data-mode="contain">完整顯示（唔裁切）</button>
+            <button type="button" class="admin-pill-btn" data-mode="cover">填滿全螢幕</button>
+          </div>
         </div>
 
         <div class="admin-scan-row">

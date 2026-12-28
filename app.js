@@ -45,6 +45,8 @@
   // 實際播放清單與設定
   var photos = clonePhotos(defaultPhotos);
   var showPrice = (cfg.showPrice !== false);
+  var slideIntervalSec = Math.max(2, Number(cfg.slideIntervalSeconds) || 6);
+  var displayMode = (cfg.displayMode === 'cover') ? 'cover' : 'contain';
 
   function loadLocalOverrides() {
     try {
@@ -53,6 +55,12 @@
       var parsed = JSON.parse(raw);
       if (parsed && typeof parsed.showPrice === 'boolean') {
         showPrice = parsed.showPrice;
+      }
+      if (parsed && Number(parsed.slideIntervalSeconds) >= 2) {
+        slideIntervalSec = Number(parsed.slideIntervalSeconds);
+      }
+      if (parsed && (parsed.displayMode === 'contain' || parsed.displayMode === 'cover')) {
+        displayMode = parsed.displayMode;
       }
       if (parsed && parsed.photos && parsed.photos.length > 0) {
         photos = clonePhotos(parsed.photos);
@@ -64,6 +72,8 @@
     try {
       var payload = {
         showPrice: showPrice,
+        slideIntervalSeconds: slideIntervalSec,
+        displayMode: displayMode,
         photos: photos
       };
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
@@ -75,13 +85,15 @@
 
   function clearLocalOverrides() {
     showPrice = (cfg.showPrice !== false);
+    slideIntervalSec = Math.max(2, Number(cfg.slideIntervalSeconds) || 6);
+    displayMode = (cfg.displayMode === 'cover') ? 'cover' : 'contain';
     photos = clonePhotos(defaultPhotos);
     try {
       window.localStorage.removeItem(STORAGE_KEY);
     } catch (e) {}
   }
 
-  var intervalMs = Math.max(2, Number(cfg.slideIntervalSeconds) || 6) * 1000;
+  var intervalMs = slideIntervalSec * 1000;
   var transitionMs = Math.max(200, Number(cfg.transitionMs) || 900);
   var idleResumeMs = Math.max(10, Number(cfg.idleResumeSeconds) || 30) * 1000;
   var autoReloadMs = (Number(cfg.autoReloadHours) || 0) * 3600 * 1000;
@@ -138,6 +150,8 @@
   var adminBackdrop = document.getElementById('admin-backdrop');
   var adminCloseX = document.getElementById('admin-close-x');
   var adminPriceToggle = document.getElementById('admin-price-toggle');
+  var adminSpeedGroup = document.getElementById('admin-speed-group');
+  var adminModeGroup = document.getElementById('admin-mode-group');
   var adminScanBtn = document.getElementById('admin-scan-btn');
   var adminScanStatus = document.getElementById('admin-scan-status');
   var adminPhotoList = document.getElementById('admin-photo-list');
@@ -155,6 +169,8 @@
   var pinBuffer = '';
   var requiredPin = String(cfg.adminPin || '2828');
   var draftShowPrice = true;
+  var draftIntervalSec = 6;
+  var draftDisplayMode = 'contain';
   var draftPhotos = [];
   var slideTimer = null;
   var idleResumeTimer = null;
@@ -217,6 +233,14 @@
     }
   }
 
+  function applyDisplayMode() {
+    if (displayMode === 'cover') {
+      addClass(appEl, 'mode-cover');
+    } else {
+      removeClass(appEl, 'mode-cover');
+    }
+  }
+
   // 1. 套用設定到介面
   function applyConfigUI() {
     var shopName = cfg.shopName || 'Chillveg';
@@ -232,9 +256,8 @@
       addClass(brandTaglineEl, 'hidden');
     }
 
-    if (cfg.displayMode === 'cover') {
-      addClass(appEl, 'mode-cover');
-    }
+    intervalMs = slideIntervalSec * 1000;
+    applyDisplayMode();
 
     var trValue = 'opacity ' + (transitionMs / 1000) + 's ease-in-out';
     slideA.style.webkitTransition = trValue;
@@ -572,6 +595,26 @@
     }
   }
 
+  function renderAdminOptionPills() {
+    var sBtns = adminSpeedGroup.querySelectorAll('.admin-pill-btn');
+    var k;
+    for (k = 0; k < sBtns.length; k++) {
+      if (Number(sBtns[k].getAttribute('data-sec')) === draftIntervalSec) {
+        addClass(sBtns[k], 'active');
+      } else {
+        removeClass(sBtns[k], 'active');
+      }
+    }
+    var mBtns = adminModeGroup.querySelectorAll('.admin-pill-btn');
+    for (k = 0; k < mBtns.length; k++) {
+      if (mBtns[k].getAttribute('data-mode') === draftDisplayMode) {
+        addClass(mBtns[k], 'active');
+      } else {
+        removeClass(mBtns[k], 'active');
+      }
+    }
+  }
+
   function syncInputsToDraft() {
     var inputs = adminPhotoList.querySelectorAll('.admin-price-input');
     var j, idx, val;
@@ -672,8 +715,11 @@
     if (isModalOpen) closeQrModal();
     isAdminOpen = true;
     draftShowPrice = showPrice;
+    draftIntervalSec = slideIntervalSec;
+    draftDisplayMode = displayMode;
     draftPhotos = clonePhotos(photos);
     renderAdminToggleBtn();
+    renderAdminOptionPills();
     adminScanStatus.innerHTML = '目前共 ' + draftPhotos.length + ' 張相片・可掃描網店最新產品';
     buildAdminList();
     addClass(adminModal, 'open');
@@ -703,18 +749,27 @@
       return;
     }
     showPrice = draftShowPrice;
+    slideIntervalSec = draftIntervalSec;
+    intervalMs = slideIntervalSec * 1000;
+    displayMode = draftDisplayMode;
+    applyDisplayMode();
     photos = clonePhotos(draftPhotos);
     saveLocalOverrides();
     closeAdminModal();
     showSlide(0);
-    showToast('已儲存設定（共 ' + photos.length + ' 張相片）');
+    showToast('已儲存設定（' + slideIntervalSec + ' 秒／張・共 ' + photos.length + ' 張）');
   }
 
   function resetAdminChanges() {
     clearLocalOverrides();
+    intervalMs = slideIntervalSec * 1000;
+    applyDisplayMode();
     draftShowPrice = showPrice;
+    draftIntervalSec = slideIntervalSec;
+    draftDisplayMode = displayMode;
     draftPhotos = clonePhotos(photos);
     renderAdminToggleBtn();
+    renderAdminOptionPills();
     adminScanStatus.innerHTML = '已還原預設 ' + draftPhotos.length + ' 張相片';
     buildAdminList();
     showSlide(0);
@@ -770,6 +825,28 @@
       draftShowPrice = !draftShowPrice;
       renderAdminToggleBtn();
     }, false);
+
+    if (adminSpeedGroup) {
+      adminSpeedGroup.addEventListener('click', function (e) {
+        var target = e.target || e.srcElement;
+        var sec = target && target.getAttribute ? target.getAttribute('data-sec') : null;
+        if (sec) {
+          draftIntervalSec = Number(sec);
+          renderAdminOptionPills();
+        }
+      }, false);
+    }
+
+    if (adminModeGroup) {
+      adminModeGroup.addEventListener('click', function (e) {
+        var target = e.target || e.srcElement;
+        var mode = target && target.getAttribute ? target.getAttribute('data-mode') : null;
+        if (mode) {
+          draftDisplayMode = mode;
+          renderAdminOptionPills();
+        }
+      }, false);
+    }
 
     if (adminScanBtn) {
       adminScanBtn.addEventListener('click', scanWebsiteCatalog, false);
