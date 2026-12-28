@@ -47,6 +47,12 @@
   var showPrice = (cfg.showPrice !== false);
   var slideIntervalSec = Math.max(2, Number(cfg.slideIntervalSeconds) || 6);
   var displayMode = (cfg.displayMode === 'cover') ? 'cover' : 'contain';
+  var currentTheme = cfg.theme || 'cream';
+
+  function isValidTheme(t) {
+    return t === 'cream' || t === 'sage' || t === 'peach' || t === 'dark';
+  }
+  if (!isValidTheme(currentTheme)) currentTheme = 'cream';
 
   function loadLocalOverrides() {
     try {
@@ -62,6 +68,9 @@
       if (parsed && (parsed.displayMode === 'contain' || parsed.displayMode === 'cover')) {
         displayMode = parsed.displayMode;
       }
+      if (parsed && isValidTheme(parsed.theme)) {
+        currentTheme = parsed.theme;
+      }
       if (parsed && parsed.photos && parsed.photos.length > 0) {
         photos = clonePhotos(parsed.photos);
       }
@@ -74,6 +83,7 @@
         showPrice: showPrice,
         slideIntervalSeconds: slideIntervalSec,
         displayMode: displayMode,
+        theme: currentTheme,
         photos: photos
       };
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
@@ -87,6 +97,7 @@
     showPrice = (cfg.showPrice !== false);
     slideIntervalSec = Math.max(2, Number(cfg.slideIntervalSeconds) || 6);
     displayMode = (cfg.displayMode === 'cover') ? 'cover' : 'contain';
+    currentTheme = isValidTheme(cfg.theme) ? cfg.theme : 'cream';
     photos = clonePhotos(defaultPhotos);
     try {
       window.localStorage.removeItem(STORAGE_KEY);
@@ -151,6 +162,7 @@
   var adminBackdrop = document.getElementById('admin-backdrop');
   var adminCloseX = document.getElementById('admin-close-x');
   var adminPriceToggle = document.getElementById('admin-price-toggle');
+  var adminThemeGroup = document.getElementById('admin-theme-group');
   var adminSpeedGroup = document.getElementById('admin-speed-group');
   var adminModeGroup = document.getElementById('admin-mode-group');
   var adminScanBtn = document.getElementById('admin-scan-btn');
@@ -177,6 +189,7 @@
   var draftShowPrice = true;
   var draftIntervalSec = 6;
   var draftDisplayMode = 'contain';
+  var draftTheme = 'cream';
   var draftPhotos = [];
   var slideTimer = null;
   var idleResumeTimer = null;
@@ -247,6 +260,19 @@
     }
   }
 
+  function applyTheme(themeName) {
+    var t = isValidTheme(themeName) ? themeName : 'cream';
+    removeClass(appEl, 'theme-light');
+    removeClass(appEl, 'theme-cream');
+    removeClass(appEl, 'theme-sage');
+    removeClass(appEl, 'theme-peach');
+    removeClass(appEl, 'theme-dark');
+    addClass(appEl, 'theme-' + t);
+    if (t !== 'dark') {
+      addClass(appEl, 'theme-light');
+    }
+  }
+
   // 1. 套用設定到介面
   function applyConfigUI() {
     var shopName = cfg.shopName || 'Chillveg';
@@ -264,6 +290,7 @@
 
     intervalMs = slideIntervalSec * 1000;
     applyDisplayMode();
+    applyTheme(currentTheme);
 
     var trValue = 'opacity ' + (transitionMs / 1000) + 's ease-in-out';
     slideA.style.webkitTransition = trValue;
@@ -694,8 +721,16 @@
   }
 
   function renderAdminOptionPills() {
-    var sBtns = adminSpeedGroup.querySelectorAll('.admin-pill-btn');
+    var tBtns = adminThemeGroup ? adminThemeGroup.querySelectorAll('.admin-pill-btn') : [];
     var k;
+    for (k = 0; k < tBtns.length; k++) {
+      if (tBtns[k].getAttribute('data-theme') === draftTheme) {
+        addClass(tBtns[k], 'active');
+      } else {
+        removeClass(tBtns[k], 'active');
+      }
+    }
+    var sBtns = adminSpeedGroup.querySelectorAll('.admin-pill-btn');
     for (k = 0; k < sBtns.length; k++) {
       if (Number(sBtns[k].getAttribute('data-sec')) === draftIntervalSec) {
         addClass(sBtns[k], 'active');
@@ -815,6 +850,7 @@
     draftShowPrice = showPrice;
     draftIntervalSec = slideIntervalSec;
     draftDisplayMode = displayMode;
+    draftTheme = currentTheme;
     draftPhotos = clonePhotos(photos);
     renderAdminToggleBtn();
     renderAdminOptionPills();
@@ -831,6 +867,7 @@
 
   function closeAdminModal() {
     isAdminOpen = false;
+    applyTheme(currentTheme);
     removeClass(adminModal, 'open');
     adminModal.setAttribute('aria-hidden', 'true');
     if (!isPaused) {
@@ -850,7 +887,9 @@
     slideIntervalSec = draftIntervalSec;
     intervalMs = slideIntervalSec * 1000;
     displayMode = draftDisplayMode;
+    currentTheme = draftTheme;
     applyDisplayMode();
+    applyTheme(currentTheme);
     photos = clonePhotos(draftPhotos);
     saveLocalOverrides();
     closeAdminModal();
@@ -862,9 +901,11 @@
     clearLocalOverrides();
     intervalMs = slideIntervalSec * 1000;
     applyDisplayMode();
+    applyTheme(currentTheme);
     draftShowPrice = showPrice;
     draftIntervalSec = slideIntervalSec;
     draftDisplayMode = displayMode;
+    draftTheme = currentTheme;
     draftPhotos = clonePhotos(photos);
     renderAdminToggleBtn();
     renderAdminOptionPills();
@@ -923,6 +964,21 @@
       draftShowPrice = !draftShowPrice;
       renderAdminToggleBtn();
     }, false);
+
+    if (adminThemeGroup) {
+      adminThemeGroup.addEventListener('click', function (e) {
+        var target = e.target || e.srcElement;
+        while (target && target !== adminThemeGroup && (!target.getAttribute || !target.getAttribute('data-theme'))) {
+          target = target.parentNode;
+        }
+        var th = target && target.getAttribute ? target.getAttribute('data-theme') : null;
+        if (th && isValidTheme(th)) {
+          draftTheme = th;
+          renderAdminOptionPills();
+          applyTheme(draftTheme);
+        }
+      }, false);
+    }
 
     if (adminSpeedGroup) {
       adminSpeedGroup.addEventListener('click', function (e) {

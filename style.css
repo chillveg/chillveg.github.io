@@ -982,6 +982,153 @@ html, body {
   color: #FFFFFF;
 }
 
+.theme-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: -1px;
+  border: 1px solid rgba(0, 0, 0, 0.22);
+}
+
+.swatch-cream { background-color: #F4EFE4; }
+.swatch-sage  { background-color: #CFE2D3; }
+.swatch-peach { background-color: #F7DEC8; }
+.swatch-dark  { background-color: #1A211D; }
+
+/* ============================================================
+ * 4 款精選花店視覺主題（奶油米白 / 清新綠意 / 暖陽杏色 / 暗黑畫廊）
+ * ============================================================ */
+
+/* --- 淺色主題共用質感（cream / sage / peach） --- */
+.theme-light .slide-ambient {
+  opacity: 0.10;
+}
+
+.theme-light .scrim-top {
+  background: -webkit-linear-gradient(top, rgba(255, 252, 246, 0.65) 0%, rgba(255, 252, 246, 0) 100%);
+  background: linear-gradient(to bottom, rgba(255, 252, 246, 0.65) 0%, rgba(255, 252, 246, 0) 100%);
+}
+
+.theme-light .scrim-bottom {
+  background: -webkit-linear-gradient(bottom, rgba(252, 249, 242, 0.94) 0%, rgba(252, 249, 242, 0.62) 55%, rgba(252, 249, 242, 0) 100%);
+  background: linear-gradient(to top, rgba(252, 249, 242, 0.94) 0%, rgba(252, 249, 242, 0.62) 55%, rgba(252, 249, 242, 0) 100%);
+}
+
+.theme-light .status-pill {
+  background-color: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(33, 68, 39, 0.14);
+  color: #214427;
+}
+
+.theme-light .settings-btn {
+  color: rgba(33, 68, 39, 0.58);
+  background-color: rgba(255, 255, 255, 0.68);
+  border: 1px solid rgba(33, 68, 39, 0.14);
+}
+
+.theme-light .settings-btn:hover,
+.theme-light .settings-btn:active {
+  color: #FFFFFF;
+  background-color: #4E8A57;
+}
+
+.theme-light .nav-arrow {
+  color: rgba(33, 68, 39, 0.72);
+  background-color: rgba(255, 255, 255, 0.68);
+  border: 1px solid rgba(33, 68, 39, 0.14);
+}
+
+.theme-light .nav-arrow:active {
+  background-color: #4E8A57;
+  color: #FFFFFF;
+}
+
+.theme-light .slide-caption {
+  color: #1D3A23;
+  text-shadow: 0 1px 4px rgba(255, 255, 255, 0.85);
+}
+
+.theme-light .slide-subtitle {
+  color: #46604B;
+  text-shadow: 0 1px 4px rgba(255, 255, 255, 0.85);
+}
+
+.theme-light .slide-counter {
+  background-color: rgba(33, 68, 39, 0.12);
+  color: #214427;
+}
+
+.theme-light .counter-hint {
+  color: #5D7462;
+}
+
+.theme-light .progress-track {
+  background-color: rgba(33, 68, 39, 0.12);
+}
+
+.theme-light .progress-fill {
+  background-color: #F0803C;
+}
+
+/* --- 主題 1：奶油米白 (cream) --- */
+.theme-cream,
+.theme-cream .stage {
+  background: -webkit-linear-gradient(135deg, #FAF7F0 0%, #EFE8DA 100%);
+  background: linear-gradient(135deg, #FAF7F0 0%, #EFE8DA 100%);
+}
+
+/* --- 主題 2：清新綠意 (sage) --- */
+.theme-sage,
+.theme-sage .stage {
+  background: -webkit-linear-gradient(135deg, #EEF6EF 0%, #D5E7D8 100%);
+  background: linear-gradient(135deg, #EEF6EF 0%, #D5E7D8 100%);
+}
+
+.theme-sage .scrim-bottom {
+  background: -webkit-linear-gradient(bottom, rgba(226, 240, 229, 0.94) 0%, rgba(226, 240, 229, 0.6) 55%, rgba(226, 240, 229, 0) 100%);
+  background: linear-gradient(to top, rgba(226, 240, 229, 0.94) 0%, rgba(226, 240, 229, 0.6) 55%, rgba(226, 240, 229, 0) 100%);
+}
+
+.theme-sage .progress-fill {
+  background-color: #4E8A57;
+}
+
+/* --- 主題 3：暖陽杏色 (peach) --- */
+.theme-peach,
+.theme-peach .stage {
+  background: -webkit-linear-gradient(135deg, #FDF3E9 0%, #F5DEC9 100%);
+  background: linear-gradient(135deg, #FDF3E9 0%, #F5DEC9 100%);
+}
+
+.theme-peach .scrim-bottom {
+  background: -webkit-linear-gradient(bottom, rgba(251, 238, 226, 0.94) 0%, rgba(251, 238, 226, 0.6) 55%, rgba(251, 238, 226, 0) 100%);
+  background: linear-gradient(to top, rgba(251, 238, 226, 0.94) 0%, rgba(251, 238, 226, 0.6) 55%, rgba(251, 238, 226, 0) 100%);
+}
+
+.theme-peach .website-btn {
+  background-color: #E67437;
+}
+
+.theme-peach .website-btn:active {
+  background-color: #CC5E24;
+}
+
+.theme-peach .slide-caption {
+  color: #3D2818;
+}
+
+.theme-peach .slide-subtitle {
+  color: #6B4F3B;
+}
+
+/* --- 主題 4：暗黑畫廊 (dark) --- */
+.theme-dark,
+.theme-dark .stage {
+  background-color: #111613;
+}
+
 .admin-scan-row {
   margin-top: 10px;
   padding: 10px 14px;
