@@ -41,7 +41,7 @@
 
     <!-- 頂部品牌與時鐘列 -->
     <header id="top-bar" class="top-bar">
-      <div class="brand-box">
+      <div id="brand-box" class="brand-box" title="連按 5 下開啟店員價錢管理">
         <div class="brand-dot"></div>
         <div class="brand-text">
           <div id="brand-name" class="brand-name">Chillveg</div>
@@ -117,6 +117,35 @@
         </div>
 
         <div id="modal-countdown" class="modal-countdown"></div>
+      </div>
+    </div>
+
+    <!-- 店員價錢管理面板（連按左上角 Chillveg 標誌 5 下開啟） -->
+    <div id="admin-modal" class="admin-modal" role="dialog" aria-hidden="true">
+      <div id="admin-backdrop" class="qr-modal-backdrop"></div>
+      <div class="admin-card">
+        <div class="admin-header">
+          <div class="admin-title">店員管理：價錢與顯示設定</div>
+          <button type="button" id="admin-close-x" class="admin-close-x" aria-label="關閉">&times;</button>
+        </div>
+
+        <div class="admin-toggle-row">
+          <div class="admin-toggle-info">
+            <div class="admin-toggle-title">相簿顯示價錢</div>
+            <div class="admin-toggle-desc">關閉後畫面只會顯示款式名，不會顯示價錢</div>
+          </div>
+          <button type="button" id="admin-price-toggle" class="admin-toggle-btn on">已開啟</button>
+        </div>
+
+        <div class="admin-list-title">各款式價錢（可直接修改）</div>
+        <div id="admin-photo-list" class="admin-photo-list"></div>
+
+        <div class="admin-footer">
+          <button type="button" id="admin-save-btn" class="modal-btn modal-btn-primary">儲存並即時生效</button>
+          <button type="button" id="admin-reset-btn" class="modal-btn modal-btn-secondary">重設預設值</button>
+          <button type="button" id="admin-cancel-btn" class="modal-btn modal-btn-secondary">關閉</button>
+        </div>
+        <div class="admin-note">設定會即時儲存於呢部 iPad 瀏覽器內（重新整理或重開都會保留）。</div>
       </div>
     </div>
   </div>

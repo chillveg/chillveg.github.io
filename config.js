@@ -3,7 +3,8 @@
  * Chillveg 智能相簿設定檔 (config.js)
  * ============================================================
  * 已經預先幫你從 www.chillveg.store 下載並設定好最新產品相片！
- * 日後想加相或改字，只需要修改呢個檔案儲存／上傳就得。
+ * 提示：你亦可以直接喺網頁左上角「連按 Chillveg 標誌 5 下」開啟店員管理面板，
+ * 直接改價錢或者開關「顯示價錢」！
  */
 window.KIOSK_CONFIG = {
   // 1. 舖頭基本資料
@@ -27,6 +28,7 @@ window.KIOSK_CONFIG = {
                                // 'cover'   = 填滿成個畫面（可能會裁切少少邊緣）
   showClock: true,             // true = 右上角顯示時間 | false = 隱藏
   showCaption: true,           // true = 左下角顯示相片標題 | false = 隱藏
+  showPrice: true,             // true = 顯示價錢 | false = 隱藏價錢（亦可於網頁內即時切換）
   showQrCorner: true,          // true = 右下角顯示 QR Code | false = 隱藏
   showWebsiteButton: true,     // true = 顯示「瀏覽網店」按鈕 | false = 隱藏
 
@@ -39,62 +41,74 @@ window.KIOSK_CONFIG = {
     {
       src: 'photos/01_VA008.jpg',
       caption: 'VA008',
-      subtitle: 'Chillveg 精選款式・HK$688.00'
+      price: 'HK$688.00',
+      subtitle: 'Chillveg 精選款式'
     },
     {
       src: 'photos/02_VB103.jpg',
       caption: 'VB103',
-      subtitle: 'Chillveg 精選款式・HK$668.00'
+      price: 'HK$668.00',
+      subtitle: 'Chillveg 精選款式'
     },
     {
       src: 'photos/03_VB102.jpg',
       caption: 'VB102',
-      subtitle: 'Chillveg 精選款式・HK$438.00'
+      price: 'HK$438.00',
+      subtitle: 'Chillveg 精選款式'
     },
     {
       src: 'photos/04_VB101.jpg',
       caption: 'VB101',
-      subtitle: 'Chillveg 精選款式・HK$488.00'
+      price: 'HK$488.00',
+      subtitle: 'Chillveg 精選款式'
     },
     {
       src: 'photos/05_VB096.jpg',
       caption: 'VB096',
-      subtitle: 'Chillveg 精選款式・HK$538.00'
+      price: 'HK$538.00',
+      subtitle: 'Chillveg 精選款式'
     },
     {
       src: 'photos/06_MVB0426.jpg',
       caption: 'MVB0426',
-      subtitle: 'Chillveg 精選款式・HK$598.00'
+      price: 'HK$598.00',
+      subtitle: 'Chillveg 精選款式'
     },
     {
       src: 'photos/07_MVB0326.jpg',
       caption: 'MVB0326',
-      subtitle: 'Chillveg 精選款式・HK$880.00'
+      price: 'HK$880.00',
+      subtitle: 'Chillveg 精選款式'
     },
     {
       src: 'photos/08_MVB0226.jpg',
       caption: 'MVB0226',
-      subtitle: 'Chillveg 精選款式・HK$488.00'
+      price: 'HK$488.00',
+      subtitle: 'Chillveg 精選款式'
     },
     {
       src: 'photos/09_MVA0126.jpg',
       caption: 'MVA0126',
-      subtitle: 'Chillveg 精選款式・HK$698.00'
+      price: 'HK$698.00',
+      subtitle: 'Chillveg 精選款式'
     },
     {
       src: 'photos/10_VB098.jpg',
       caption: 'VB098',
-      subtitle: 'Chillveg 精選款式・HK$668.00'
+      price: 'HK$668.00',
+      subtitle: 'Chillveg 精選款式'
     },
     {
       src: 'photos/11_VB0426.jpg',
       caption: 'VB0426',
-      subtitle: 'Chillveg 精選款式・HK$680.00'
+      price: 'HK$680.00',
+      subtitle: 'Chillveg 精選款式'
     },
     {
       src: 'photos/12_VB0326.jpg',
       caption: 'VB0326',
-      subtitle: 'Chillveg 精選款式・HK$680.00'
+      price: 'HK$680.00',
+      subtitle: 'Chillveg 精選款式'
     }
   ]
 };

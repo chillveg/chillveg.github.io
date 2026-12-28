@@ -212,6 +212,8 @@ html, body {
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 14px;
   padding: 10px 16px;
+  pointer-events: auto;
+  cursor: pointer;
 }
 
 .brand-dot {
@@ -647,4 +649,218 @@ html, body {
 
 .hidden {
   display: none !important;
+}
+
+/* ---------- 店員價錢管理面板 ---------- */
+.admin-modal {
+  display: none;
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 60;
+}
+
+.admin-modal.open {
+  display: block;
+}
+
+.admin-card {
+  position: relative;
+  width: 560px;
+  max-width: 92%;
+  max-height: 86%;
+  margin: 32px auto 0 auto;
+  background-color: #FBF9F4;
+  color: #1A241C;
+  border-radius: 20px;
+  padding: 20px 22px 18px 22px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+  z-index: 62;
+  overflow: hidden;
+}
+
+.admin-header {
+  padding-bottom: 12px;
+  border-bottom: 1px solid #E4E1D8;
+}
+
+.admin-header:after {
+  content: "";
+  display: table;
+  clear: both;
+}
+
+.admin-title {
+  float: left;
+  font-size: 20px;
+  font-weight: 700;
+  color: #214427;
+  line-height: 32px;
+}
+
+.admin-close-x {
+  float: right;
+  width: 34px;
+  height: 34px;
+  line-height: 30px;
+  text-align: center;
+  font-size: 24px;
+  color: #4C5A4E;
+  background-color: #ECE9E1;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.admin-toggle-row {
+  margin-top: 14px;
+  padding: 12px 14px;
+  background-color: #F1EFE8;
+  border-radius: 14px;
+}
+
+.admin-toggle-row:after {
+  content: "";
+  display: table;
+  clear: both;
+}
+
+.admin-toggle-info {
+  float: left;
+  width: 68%;
+}
+
+.admin-toggle-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1F2E22;
+}
+
+.admin-toggle-desc {
+  font-size: 12px;
+  color: #5E6D61;
+  margin-top: 3px;
+}
+
+.admin-toggle-btn {
+  float: right;
+  min-width: 96px;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 22px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #FFFFFF;
+  background-color: #8C968E;
+  cursor: pointer;
+  margin-top: 2px;
+}
+
+.admin-toggle-btn.on {
+  background-color: #4E8A57;
+}
+
+.admin-list-title {
+  margin-top: 14px;
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #3A4B3D;
+}
+
+.admin-photo-list {
+  max-height: 310px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid #E4E1D8;
+  border-radius: 12px;
+  background-color: #FFFFFF;
+  padding: 6px 10px;
+}
+
+.admin-item {
+  padding: 8px 4px;
+  border-bottom: 1px solid #F0EDE5;
+}
+
+.admin-item:last-child {
+  border-bottom: none;
+}
+
+.admin-item:after {
+  content: "";
+  display: table;
+  clear: both;
+}
+
+.admin-thumb {
+  float: left;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  background-size: cover;
+  background-position: center center;
+  background-color: #E7E4DC;
+  margin-right: 10px;
+}
+
+.admin-item-name {
+  float: left;
+  width: 110px;
+  line-height: 44px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #1F2E22;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-price-input {
+  float: right;
+  width: 170px;
+  height: 38px;
+  margin-top: 3px;
+  padding: 6px 10px;
+  font-size: 15px;
+  color: #1A241C;
+  background-color: #FBF9F4;
+  border: 1px solid #C9D3CB;
+  border-radius: 8px;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.admin-footer {
+  margin-top: 14px;
+  text-align: center;
+}
+
+.admin-note {
+  margin-top: 10px;
+  font-size: 12px;
+  color: #718074;
+  text-align: center;
+}
+
+@media screen and (max-width: 780px) {
+  .admin-card {
+    margin-top: 16px;
+    padding: 16px;
+  }
+
+  .admin-photo-list {
+    max-height: 240px;
+  }
+
+  .admin-item-name {
+    width: 85px;
+    font-size: 14px;
+  }
+
+  .admin-price-input {
+    width: 130px;
+  }
 }
