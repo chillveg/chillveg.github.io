@@ -98,12 +98,57 @@ html, body {
   transition: transform 0.25s ease-out;
 }
 
-.mode-cover .slide-ambient {
+/* 圓角畫廊相框與柔和陰影（完整顯示模式） */
+.slide-frame-wrap {
+  display: table;
+  width: 100%;
+  height: 100%;
+  table-layout: fixed;
+}
+
+.slide-frame-cell {
+  display: table-cell;
+  vertical-align: middle;
+  text-align: center;
+  padding: 84px 36px 136px 36px;
+}
+
+.slide-photo {
+  display: inline-block;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  border-radius: 22px;
+  border: 6px solid rgba(255, 255, 255, 0.94);
+  box-shadow: 0 22px 54px rgba(24, 38, 28, 0.22), 0 6px 18px rgba(24, 38, 28, 0.12);
+  background-color: #FFFFFF;
+}
+
+.theme-dark .slide-photo {
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+  background-color: #1A211D;
+}
+
+.mode-cover .slide-ambient,
+.mode-cover .slide-frame-wrap {
   display: none;
 }
 
 .mode-cover .slide-image {
   background-size: cover;
+}
+
+@media screen and (max-width: 780px) {
+  .slide-frame-cell {
+    padding: 78px 18px 160px 18px;
+  }
+
+  .slide-photo {
+    border-radius: 16px;
+    border-width: 4px;
+  }
 }
 
 /* ---------- 漸層遮罩 ---------- */

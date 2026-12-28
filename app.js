@@ -252,12 +252,25 @@
     }
   }
 
+  function updateFrameBounds() {
+    var imgs = document.querySelectorAll('.slide-photo');
+    var isSmall = window.innerWidth <= 780;
+    var maxH = Math.max(220, window.innerHeight - (isSmall ? 235 : 215)) + 'px';
+    var maxW = Math.max(220, window.innerWidth - (isSmall ? 36 : 80)) + 'px';
+    var k;
+    for (k = 0; k < imgs.length; k++) {
+      imgs[k].style.maxHeight = maxH;
+      imgs[k].style.maxWidth = maxW;
+    }
+  }
+
   function applyDisplayMode() {
     if (displayMode === 'cover') {
       addClass(appEl, 'mode-cover');
     } else {
       removeClass(appEl, 'mode-cover');
     }
+    updateFrameBounds();
   }
 
   function applyTheme(themeName) {
@@ -489,12 +502,22 @@
       var bgUrl = 'url("' + item.src.replace(/"/g, '\\"') + '")';
       var imgDiv = incoming.querySelector('.slide-image');
       var ambDiv = incoming.querySelector('.slide-ambient');
+      var photoImg = incoming.querySelector('.slide-photo');
 
       removeClass(imgDiv, 'zoom-anim');
       imgDiv.style.webkitTransform = 'translate3d(0, 0, 0) scale(1)';
       imgDiv.style.transform = 'translate3d(0, 0, 0) scale(1)';
 
-      imgDiv.style.backgroundImage = bgUrl;
+      // 完整顯示模式用圓角畫框 <img>；填滿全螢幕模式用 background-image
+      if (displayMode === 'cover') {
+        imgDiv.style.backgroundImage = bgUrl;
+      } else {
+        imgDiv.style.backgroundImage = 'none';
+      }
+      if (photoImg) {
+        photoImg.src = item.src;
+        photoImg.alt = item.caption || 'Chillveg';
+      }
       ambDiv.style.backgroundImage = bgUrl;
 
       addClass(incoming, 'active');
@@ -1084,6 +1107,11 @@
       var dy = t1.clientY - t2.clientY;
       return Math.sqrt(dx * dx + dy * dy);
     }
+
+    window.addEventListener('resize', updateFrameBounds, false);
+    window.addEventListener('orientationchange', function () {
+      setTimeout(updateFrameBounds, 200);
+    }, false);
 
     // 防止 iOS Safari 放大整個網頁介面，只放大相片本身
     touchLayer.addEventListener('gesturestart', function (e) {
