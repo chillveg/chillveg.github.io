@@ -289,6 +289,33 @@ html, body {
   color: #FFFFFF;
 }
 
+.settings-btn {
+  display: inline-block;
+  vertical-align: middle;
+  margin-left: 8px;
+  width: 42px;
+  height: 42px;
+  line-height: 40px;
+  text-align: center;
+  padding: 0;
+  font-size: 21px;
+  color: rgba(247, 244, 237, 0.52);
+  background-color: rgba(17, 22, 19, 0.34);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  pointer-events: auto;
+  cursor: pointer;
+  outline: none;
+  -webkit-transition: background-color 0.2s ease, color 0.2s ease;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.settings-btn:hover,
+.settings-btn:active {
+  color: #FFFFFF;
+  background-color: rgba(78, 138, 87, 0.72);
+}
+
 /* ---------- 中央短暫提示 ---------- */
 .toast {
   position: absolute;

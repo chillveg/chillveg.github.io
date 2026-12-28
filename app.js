@@ -120,6 +120,7 @@
   var modalCountdown = document.getElementById('modal-countdown');
 
   // 店員管理面板 DOM
+  var btnSettings = document.getElementById('btn-settings');
   var adminModal = document.getElementById('admin-modal');
   var adminBackdrop = document.getElementById('admin-backdrop');
   var adminCloseX = document.getElementById('admin-close-x');
@@ -551,7 +552,15 @@
 
   // 9. 綁定事件
   function bindEvents() {
-    // 連按左上角 Chillveg 標誌 5 下開啟店員價錢管理
+    // 右上角半透明齒輪設定按鈕
+    if (btnSettings) {
+      btnSettings.addEventListener('click', function (e) {
+        if (e && e.stopPropagation) e.stopPropagation();
+        openAdminModal();
+      }, false);
+    }
+
+    // 保留連按左上角 Chillveg 標誌 5 下作為後備開啟方式
     if (brandBoxEl) {
       brandBoxEl.addEventListener('click', function (e) {
         if (e && e.stopPropagation) e.stopPropagation();
@@ -685,11 +694,6 @@
     bindEvents();
     setupAutoReload();
     showSlide(0);
-
-    // 支援網址尾加 #admin 直接打開管理面板
-    if (window.location.hash === '#admin') {
-      setTimeout(openAdminModal, 350);
-    }
   }
 
   if (document.readyState === 'complete' || document.readyState === 'interactive') {
