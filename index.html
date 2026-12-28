@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Chillveg">
+  <meta name="format-detection" content="telephone=no">
+  <title>Chillveg 智能展示相簿</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app" class="app-root">
+    <!-- 雙層緩衝相簿舞台（針對舊 iPad 記憶體優化） -->
+    <div id="stage" class="stage">
+      <div id="slide-a" class="slide-layer active">
+        <div class="slide-ambient"></div>
+        <div class="slide-image"></div>
+      </div>
+      <div id="slide-b" class="slide-layer">
+        <div class="slide-ambient"></div>
+        <div class="slide-image"></div>
+      </div>
+
+      <!-- 頂部與底部漸層遮罩，確保文字清晰易讀 -->
+      <div class="scrim-top"></div>
+      <div class="scrim-bottom"></div>
+
+      <!-- 輕觸互動區：左上一張、中暫停/繼續、右下一張 -->
+      <div id="touch-layer" class="touch-layer">
+        <div id="zone-prev" class="touch-zone zone-prev" title="上一張"></div>
+        <div id="zone-toggle" class="touch-zone zone-center" title="暫停 / 繼續"></div>
+        <div id="zone-next" class="touch-zone zone-next" title="下一張"></div>
+      </div>
+
+      <!-- 左右切換箭咀提示（觸控時會短暫亮起） -->
+      <button type="button" id="btn-prev" class="nav-arrow nav-prev" aria-label="上一張">&#8249;</button>
+      <button type="button" id="btn-next" class="nav-arrow nav-next" aria-label="下一張">&#8250;</button>
+    </div>
+
+    <!-- 頂部品牌與時鐘列 -->
+    <header id="top-bar" class="top-bar">
+      <div class="brand-box">
+        <div class="brand-dot"></div>
+        <div class="brand-text">
+          <div id="brand-name" class="brand-name">Chillveg</div>
+          <div id="brand-tagline" class="brand-tagline">Stay Chill, Eat healthy Veg!</div>
+        </div>
+      </div>
+
+      <div class="top-right">
+        <div id="status-pill" class="status-pill">
+          <span id="status-dot" class="status-dot"></span>
+          <span id="status-text">24H 循環播放</span>
+        </div>
+        <div id="clock-box" class="clock-box">00:00</div>
+      </div>
+    </header>
+
+    <!-- 中央短暫提示訊息（例如：已暫停 / 繼續播放） -->
+    <div id="toast" class="toast"></div>
+
+    <!-- 底部資訊、網店按鈕及 QR Code -->
+    <footer id="bottom-bar" class="bottom-bar">
+      <div class="bottom-left">
+        <div id="caption-wrap" class="caption-wrap">
+          <div id="slide-caption" class="slide-caption"></div>
+          <div id="slide-subtitle" class="slide-subtitle"></div>
+        </div>
+        <div class="counter-row">
+          <span id="slide-counter" class="slide-counter">1 / 1</span>
+          <span class="counter-hint">輕掃畫面可切換相片</span>
+        </div>
+      </div>
+
+      <div class="bottom-right">
+        <a id="btn-website" class="website-btn" href="https://www.chillveg.store" target="_blank" rel="noopener">
+          <span class="website-btn-label" id="btn-website-label">瀏覽網店</span>
+          <span class="website-btn-url" id="btn-website-url">www.chillveg.store</span>
+        </a>
+
+        <button type="button" id="qr-card-btn" class="qr-card-btn" aria-label="放大掃碼">
+          <div id="qr-mini-wrap" class="qr-mini-wrap"></div>
+          <div class="qr-mini-label">手機掃碼</div>
+        </button>
+      </div>
+    </footer>
+
+    <!-- 底部播放進度條 -->
+    <div class="progress-track">
+      <div id="progress-fill" class="progress-fill"></div>
+    </div>
+
+    <!-- 放大版 QR Code 與商店資訊彈窗 -->
+    <div id="qr-modal" class="qr-modal" role="dialog" aria-hidden="true">
+      <div id="qr-modal-backdrop" class="qr-modal-backdrop"></div>
+      <div class="qr-modal-card">
+        <div class="modal-header">
+          <div id="modal-shop-name" class="modal-shop-name">Chillveg</div>
+          <div id="modal-shop-tagline" class="modal-shop-tagline">Stay Chill, Eat healthy Veg!</div>
+        </div>
+
+        <div class="modal-body">
+          <div class="modal-qr-frame">
+            <div id="qr-large-wrap" class="qr-large-wrap"></div>
+          </div>
+          <div class="modal-scan-tip">用手機相機掃描二維碼，即時瀏覽款式及落單</div>
+          <div id="modal-url-text" class="modal-url-text">https://www.chillveg.store</div>
+
+          <div id="modal-contact" class="modal-contact"></div>
+        </div>
+
+        <div class="modal-actions">
+          <a id="modal-open-site" class="modal-btn modal-btn-primary" href="https://www.chillveg.store" target="_blank" rel="noopener">直接喺 iPad 開啟網站</a>
+          <button type="button" id="modal-close-btn" class="modal-btn modal-btn-secondary">返回相簿</button>
+        </div>
+
+        <div id="modal-countdown" class="modal-countdown"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="qrcode.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

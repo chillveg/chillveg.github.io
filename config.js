@@ -1,0 +1,100 @@
+/**
+ * ============================================================
+ * Chillveg 智能相簿設定檔 (config.js)
+ * ============================================================
+ * 已經預先幫你從 www.chillveg.store 下載並設定好最新產品相片！
+ * 日後想加相或改字，只需要修改呢個檔案儲存／上傳就得。
+ */
+window.KIOSK_CONFIG = {
+  // 1. 舖頭基本資料
+  shopName: 'Chillveg',
+  shopTagline: 'Stay Chill, Eat healthy Veg!',
+
+  // 2. 公司網店網址（按鈕同 QR Code 都會用呢條網址）
+  websiteUrl: 'https://www.chillveg.store',
+  websiteDisplayText: 'www.chillveg.store',
+  websiteButtonText: '瀏覽網店',
+
+  // 3. 聯絡資料（顯示於放大版 QR Code 視窗；唔想顯示可留空 ''）
+  whatsapp: '+852 5523 2087',
+  instagram: '@chillveg_pw',
+  address: '西營盤般咸道38號麗怡大廈地下1號店',
+
+  // 4. 播放與畫面設定
+  slideIntervalSeconds: 6,     // 每張相停留秒數（建議 5 - 10 秒）
+  transitionMs: 900,           // 淡入淡出轉場速度（毫秒，舊 iPad 建議 800 - 1000）
+  displayMode: 'contain',      // 'contain' = 完整顯示整張相唔裁切（最啱花束相）
+                               // 'cover'   = 填滿成個畫面（可能會裁切少少邊緣）
+  showClock: true,             // true = 右上角顯示時間 | false = 隱藏
+  showCaption: true,           // true = 左下角顯示相片標題 | false = 隱藏
+  showQrCorner: true,          // true = 右下角顯示 QR Code | false = 隱藏
+  showWebsiteButton: true,     // true = 顯示「瀏覽網店」按鈕 | false = 隱藏
+
+  // 5. 24 小時穩定性保護（針對舊 iPad 記憶體優化）
+  idleResumeSeconds: 30,       // 客人按暫停或開咗 QR Code 後，幾多秒無人操作就自動恢復播相
+  autoReloadHours: 4,          // 每隔幾多小時自動重新整理頁面（清理記憶體＋自動讀取新相）
+
+  // 6. 相簿相片清單（已從 Chillveg 網站自動下載並整理好）
+  photos: [
+    {
+      src: 'photos/01_VA008.jpg',
+      caption: 'VA008',
+      subtitle: 'Chillveg 精選款式・HK$688.00'
+    },
+    {
+      src: 'photos/02_VB103.jpg',
+      caption: 'VB103',
+      subtitle: 'Chillveg 精選款式・HK$668.00'
+    },
+    {
+      src: 'photos/03_VB102.jpg',
+      caption: 'VB102',
+      subtitle: 'Chillveg 精選款式・HK$438.00'
+    },
+    {
+      src: 'photos/04_VB101.jpg',
+      caption: 'VB101',
+      subtitle: 'Chillveg 精選款式・HK$488.00'
+    },
+    {
+      src: 'photos/05_VB096.jpg',
+      caption: 'VB096',
+      subtitle: 'Chillveg 精選款式・HK$538.00'
+    },
+    {
+      src: 'photos/06_MVB0426.jpg',
+      caption: 'MVB0426',
+      subtitle: 'Chillveg 精選款式・HK$598.00'
+    },
+    {
+      src: 'photos/07_MVB0326.jpg',
+      caption: 'MVB0326',
+      subtitle: 'Chillveg 精選款式・HK$880.00'
+    },
+    {
+      src: 'photos/08_MVB0226.jpg',
+      caption: 'MVB0226',
+      subtitle: 'Chillveg 精選款式・HK$488.00'
+    },
+    {
+      src: 'photos/09_MVA0126.jpg',
+      caption: 'MVA0126',
+      subtitle: 'Chillveg 精選款式・HK$698.00'
+    },
+    {
+      src: 'photos/10_VB098.jpg',
+      caption: 'VB098',
+      subtitle: 'Chillveg 精選款式・HK$668.00'
+    },
+    {
+      src: 'photos/11_VB0426.jpg',
+      caption: 'VB0426',
+      subtitle: 'Chillveg 精選款式・HK$680.00'
+    },
+    {
+      src: 'photos/12_VB0326.jpg',
+      caption: 'VB0326',
+      subtitle: 'Chillveg 精選款式・HK$680.00'
+    }
+  ]
+};
