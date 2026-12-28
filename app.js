@@ -109,6 +109,7 @@
   var statusTextEl = document.getElementById('status-text');
   var clockEl = document.getElementById('clock-box');
   var toastEl = document.getElementById('toast');
+  var zoomResetBtn = document.getElementById('zoom-reset-btn');
   var captionWrapEl = document.getElementById('caption-wrap');
   var captionEl = document.getElementById('slide-caption');
   var subtitleEl = document.getElementById('slide-subtitle');
@@ -163,6 +164,11 @@
   var currentIndex = -1;
   var activeLayerIsA = true;
   var isPaused = false;
+  var isZoomed = false;
+  var zoomScale = 1;
+  var panX = 0;
+  var panY = 0;
+  var zoomIdleTimer = null;
   var isModalOpen = false;
   var isPinOpen = false;
   var isAdminOpen = false;
@@ -321,7 +327,7 @@
     progressStartTime = (new Date()).getTime();
     progressFill.style.width = '0%';
     progressRafTimer = setInterval(function () {
-      if (isPaused || isModalOpen || isAdminOpen || isPinOpen) return;
+      if (isPaused || isZoomed || isModalOpen || isAdminOpen || isPinOpen) return;
       var elapsed = (new Date()).getTime() - progressStartTime;
       var pct = Math.min(100, (elapsed / intervalMs) * 100);
       progressFill.style.width = pct.toFixed(1) + '%';
@@ -344,8 +350,96 @@
     img.src = target.src;
   }
 
+  // 4b. 兩指放大與拖曳控制
+  function getActiveSlideImage() {
+    var activeLayer = activeLayerIsA ? slideA : slideB;
+    return activeLayer ? activeLayer.querySelector('.slide-image') : null;
+  }
+
+  function clampPan() {
+    var maxX = ((zoomScale - 1) * window.innerWidth) * 0.55;
+    var maxY = ((zoomScale - 1) * window.innerHeight) * 0.55;
+    if (panX > maxX) panX = maxX;
+    if (panX < -maxX) panX = -maxX;
+    if (panY > maxY) panY = maxY;
+    if (panY < -maxY) panY = -maxY;
+  }
+
+  function applyZoomTransform(animate) {
+    var imgEl = getActiveSlideImage();
+    if (!imgEl) return;
+    if (animate) {
+      addClass(imgEl, 'zoom-anim');
+    } else {
+      removeClass(imgEl, 'zoom-anim');
+    }
+    var tr = 'translate3d(' + panX.toFixed(1) + 'px, ' + panY.toFixed(1) + 'px, 0) scale(' + zoomScale.toFixed(3) + ')';
+    imgEl.style.webkitTransform = tr;
+    imgEl.style.transform = tr;
+  }
+
+  function resetZoomIdleTimer() {
+    if (zoomIdleTimer) {
+      clearTimeout(zoomIdleTimer);
+      zoomIdleTimer = null;
+    }
+    if (isZoomed) {
+      // 放大後如 60 秒無人操作，自動還原並繼續 24 小時播相
+      zoomIdleTimer = setTimeout(function () {
+        resetZoom(true);
+      }, 60000);
+    }
+  }
+
+  function enterZoomState() {
+    isZoomed = true;
+    if (slideTimer) {
+      clearTimeout(slideTimer);
+      slideTimer = null;
+    }
+    stopProgressBar();
+    addClass(statusPillEl, 'paused');
+    statusTextEl.innerHTML = '已放大 ' + zoomScale.toFixed(1) + 'x';
+    if (zoomResetBtn) {
+      zoomResetBtn.innerHTML = '已放大 ' + zoomScale.toFixed(1) + 'x・點此還原';
+      addClass(zoomResetBtn, 'visible');
+    }
+    resetZoomIdleTimer();
+  }
+
+  function resetZoom(animate) {
+    var wasZoomed = isZoomed;
+    zoomScale = 1;
+    panX = 0;
+    panY = 0;
+    isZoomed = false;
+    if (zoomIdleTimer) {
+      clearTimeout(zoomIdleTimer);
+      zoomIdleTimer = null;
+    }
+    if (zoomResetBtn) {
+      removeClass(zoomResetBtn, 'visible');
+    }
+    applyZoomTransform(animate !== false);
+
+    if (wasZoomed) {
+      if (isPaused) {
+        addClass(statusPillEl, 'paused');
+        statusTextEl.innerHTML = '已暫停';
+        resetIdleResume();
+      } else {
+        removeClass(statusPillEl, 'paused');
+        statusTextEl.innerHTML = '24H 循環播放';
+        scheduleNextSlide();
+      }
+    }
+  }
+
   // 5. 切換相片
   function showSlide(targetIndex) {
+    if (isZoomed) {
+      resetZoom(false);
+    }
     if (!photos.length) {
       captionEl.innerHTML = '尚未加入相片';
       subtitleEl.innerHTML = '請按右上角齒輪掃描網店圖片';
@@ -368,6 +462,10 @@
       var bgUrl = 'url("' + item.src.replace(/"/g, '\\"') + '")';
       var imgDiv = incoming.querySelector('.slide-image');
       var ambDiv = incoming.querySelector('.slide-ambient');
+
+      removeClass(imgDiv, 'zoom-anim');
+      imgDiv.style.webkitTransform = 'translate3d(0, 0, 0) scale(1)';
+      imgDiv.style.transform = 'translate3d(0, 0, 0) scale(1)';
 
       imgDiv.style.backgroundImage = bgUrl;
       ambDiv.style.backgroundImage = bgUrl;
@@ -405,7 +503,7 @@
       clearTimeout(slideTimer);
       slideTimer = null;
     }
-    if (isPaused || isModalOpen || isAdminOpen || isPinOpen) {
+    if (isPaused || isZoomed || isModalOpen || isAdminOpen || isPinOpen) {
       stopProgressBar();
       return;
     }
@@ -873,16 +971,26 @@
     adminBackdrop.addEventListener('click', closeAdminModal, false);
 
     zonePrev.addEventListener('click', function () {
+      if (isZoomed) return;
       goManual(-1);
     }, false);
 
     zoneNext.addEventListener('click', function () {
+      if (isZoomed) return;
       goManual(1);
     }, false);
 
     zoneToggle.addEventListener('click', function () {
+      if (isZoomed) return;
       setPaused(!isPaused, false);
     }, false);
+
+    if (zoomResetBtn) {
+      zoomResetBtn.addEventListener('click', function (e) {
+        if (e && e.stopPropagation) e.stopPropagation();
+        resetZoom(true);
+      }, false);
+    }
 
     btnPrev.addEventListener('click', function (e) {
       if (e && e.stopPropagation) e.stopPropagation();
@@ -909,23 +1017,102 @@
     var touchStartX = 0;
     var touchStartY = 0;
     var touchMoved = false;
+    var isPinching = false;
+    var pinchStartDist = 0;
+    var pinchStartScale = 1;
+    var panStartX = 0;
+    var panStartY = 0;
+
+    function getTouchDist(t1, t2) {
+      var dx = t1.clientX - t2.clientX;
+      var dy = t1.clientY - t2.clientY;
+      return Math.sqrt(dx * dx + dy * dy);
+    }
+
+    // 防止 iOS Safari 放大整個網頁介面，只放大相片本身
+    touchLayer.addEventListener('gesturestart', function (e) {
+      if (e && e.preventDefault) e.preventDefault();
+    }, false);
+    touchLayer.addEventListener('gesturechange', function (e) {
+      if (e && e.preventDefault) e.preventDefault();
+    }, false);
 
     touchLayer.addEventListener('touchstart', function (e) {
-      if (!e.touches || e.touches.length !== 1) return;
-      touchStartX = e.touches[0].clientX;
-      touchStartY = e.touches[0].clientY;
-      touchMoved = false;
+      if (!e.touches) return;
+      if (e.touches.length === 2) {
+        if (e.preventDefault) e.preventDefault();
+        isPinching = true;
+        touchMoved = true;
+        pinchStartDist = getTouchDist(e.touches[0], e.touches[1]) || 1;
+        pinchStartScale = zoomScale;
+        resetZoomIdleTimer();
+      } else if (e.touches.length === 1) {
+        isPinching = false;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+        panStartX = panX;
+        panStartY = panY;
+        touchMoved = false;
+        if (isZoomed) {
+          resetZoomIdleTimer();
+        }
+      }
     }, false);
 
     touchLayer.addEventListener('touchmove', function (e) {
-      if (!e.touches || e.touches.length !== 1) return;
-      var dx = e.touches[0].clientX - touchStartX;
-      if (Math.abs(dx) > 20) {
+      if (!e.touches) return;
+      if (e.touches.length === 2) {
+        if (e.preventDefault) e.preventDefault();
+        isPinching = true;
         touchMoved = true;
+        var dist = getTouchDist(e.touches[0], e.touches[1]);
+        var nextScale = pinchStartScale * (dist / pinchStartDist);
+        if (nextScale < 1) nextScale = 1;
+        if (nextScale > 4) nextScale = 4;
+        zoomScale = nextScale;
+        if (zoomScale > 1.05) {
+          clampPan();
+          applyZoomTransform(false);
+          enterZoomState();
+        } else {
+          zoomScale = 1;
+          panX = 0;
+          panY = 0;
+          applyZoomTransform(false);
+        }
+      } else if (e.touches.length === 1 && !isPinching) {
+        var dx = e.touches[0].clientX - touchStartX;
+        var dy = e.touches[0].clientY - touchStartY;
+        if (isZoomed) {
+          if (e.preventDefault) e.preventDefault();
+          touchMoved = true;
+          panX = panStartX + dx;
+          panY = panStartY + dy;
+          clampPan();
+          applyZoomTransform(false);
+          resetZoomIdleTimer();
+        } else if (Math.abs(dx) > 20) {
+          touchMoved = true;
+        }
       }
     }, false);
 
     touchLayer.addEventListener('touchend', function (e) {
+      if (isPinching) {
+        if (!e.touches || e.touches.length < 2) {
+          isPinching = false;
+          if (zoomScale <= 1.08) {
+            resetZoom(true);
+          } else {
+            enterZoomState();
+          }
+        }
+        return;
+      }
+      if (isZoomed) {
+        resetZoomIdleTimer();
+        return;
+      }
       if (!touchMoved || !e.changedTouches || !e.changedTouches.length) return;
       var dx = e.changedTouches[0].clientX - touchStartX;
       var dy = e.changedTouches[0].clientY - touchStartY;
@@ -959,11 +1146,11 @@
   function setupAutoReload() {
     if (autoReloadMs > 0) {
       setTimeout(function () {
-        if (!isModalOpen && !isAdminOpen && !isPinOpen) {
+        if (!isModalOpen && !isAdminOpen && !isPinOpen && !isZoomed) {
           window.location.reload(true);
         } else {
           setTimeout(function () {
-            if (!isAdminOpen && !isPinOpen) {
+            if (!isAdminOpen && !isPinOpen && !isZoomed) {
               window.location.reload(true);
             }
           }, 120000);
