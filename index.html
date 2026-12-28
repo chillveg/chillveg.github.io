@@ -93,6 +93,11 @@
       </div>
 
       <div class="bottom-right">
+        <button type="button" id="btn-catalog" class="catalog-btn">
+          <span class="catalog-btn-label">全部款式</span>
+          <span class="catalog-btn-sub" id="btn-catalog-count">共 12 款</span>
+        </button>
+
         <a id="btn-website" class="website-btn" href="https://www.chillveg.store" target="_blank" rel="noopener">
           <span class="website-btn-label" id="btn-website-label">瀏覽網店</span>
           <span class="website-btn-url" id="btn-website-url">www.chillveg.store</span>
@@ -135,6 +140,21 @@
         </div>
 
         <div id="modal-countdown" class="modal-countdown"></div>
+      </div>
+    </div>
+
+    <!-- 全部款式格仔總目錄彈窗 -->
+    <div id="catalog-modal" class="catalog-modal" role="dialog" aria-hidden="true">
+      <div id="catalog-backdrop" class="qr-modal-backdrop"></div>
+      <div class="catalog-card">
+        <div class="catalog-header">
+          <div class="catalog-header-left">
+            <div class="catalog-title">Chillveg 全部款式總目錄</div>
+            <div id="catalog-subtitle" class="catalog-subtitle">點按任何一款即時放大瀏覽</div>
+          </div>
+          <button type="button" id="catalog-close-btn" class="catalog-close-btn">返回相簿</button>
+        </div>
+        <div id="catalog-grid" class="catalog-grid"></div>
       </div>
     </div>
 

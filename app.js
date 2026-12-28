@@ -125,6 +125,13 @@
   var captionEl = document.getElementById('slide-caption');
   var subtitleEl = document.getElementById('slide-subtitle');
   var counterEl = document.getElementById('slide-counter');
+  var btnCatalog = document.getElementById('btn-catalog');
+  var btnCatalogCount = document.getElementById('btn-catalog-count');
+  var catalogModal = document.getElementById('catalog-modal');
+  var catalogBackdrop = document.getElementById('catalog-backdrop');
+  var catalogSubtitle = document.getElementById('catalog-subtitle');
+  var catalogCloseBtn = document.getElementById('catalog-close-btn');
+  var catalogGrid = document.getElementById('catalog-grid');
   var btnWebsite = document.getElementById('btn-website');
   var btnWebsiteLabel = document.getElementById('btn-website-label');
   var btnWebsiteUrl = document.getElementById('btn-website-url');
@@ -182,6 +189,8 @@
   var panY = 0;
   var zoomIdleTimer = null;
   var isModalOpen = false;
+  var isCatalogOpen = false;
+  var catalogIdleTimer = null;
   var isPinOpen = false;
   var isAdminOpen = false;
   var pinBuffer = '';
@@ -344,11 +353,11 @@
     // 底部左側文字自動避開右側按鈕＋QR 卡片闊度
     var bottomLeft = document.querySelector('.bottom-left');
     if (bottomLeft) {
-      if (isPortrait && vw <= 680) {
+      if (isPortrait && vw <= 780) {
         bottomLeft.style.right = '16px';
-        bottomLeft.style.bottom = (qrSize + 58) + 'px';
+        bottomLeft.style.bottom = (qrSize + 62) + 'px';
       } else {
-        bottomLeft.style.right = (qrSize + 225) + 'px';
+        bottomLeft.style.right = (qrSize + 350) + 'px';
         bottomLeft.style.bottom = '14px';
       }
     }
@@ -417,6 +426,10 @@
       addClass(captionWrapEl, 'hidden');
     }
 
+    if (btnCatalogCount) {
+      btnCatalogCount.innerHTML = '共 ' + photos.length + ' 款';
+    }
+
     btnWebsite.href = websiteUrl;
     btnWebsiteLabel.innerHTML = escapeHtml(websiteBtnText);
     btnWebsiteUrl.innerHTML = escapeHtml(websiteDisplay);
@@ -472,7 +485,7 @@
     progressFill.style.webkitTransition = 'width 0.45s linear';
     progressFill.style.transition = 'width 0.45s linear';
     progressRafTimer = setInterval(function () {
-      if (isPaused || isZoomed || isModalOpen || isAdminOpen || isPinOpen) return;
+      if (isPaused || isZoomed || isModalOpen || isCatalogOpen || isAdminOpen || isPinOpen) return;
       var elapsed = (new Date()).getTime() - progressStartTime;
       var pct = Math.min(100, (elapsed / intervalMs) * 100);
       progressFill.style.width = pct.toFixed(1) + '%';
@@ -668,7 +681,7 @@
       clearTimeout(slideTimer);
       slideTimer = null;
     }
-    if (isPaused || isZoomed || isModalOpen || isAdminOpen || isPinOpen) {
+    if (isPaused || isZoomed || isModalOpen || isCatalogOpen || isAdminOpen || isPinOpen) {
       stopProgressBar();
       return;
     }
@@ -720,7 +733,7 @@
   }
 
   function goManual(delta) {
-    if (isModalOpen || isAdminOpen || isPinOpen) return;
+    if (isModalOpen || isCatalogOpen || isAdminOpen || isPinOpen) return;
     if (isPaused) {
       resetIdleResume();
     }
@@ -768,6 +781,81 @@
       scheduleNextSlide();
     } else {
       resetIdleResume();
+    }
+  }
+
+  // 7b. 全部款式格仔總目錄
+  function resetCatalogIdleTimer() {
+    if (catalogIdleTimer) {
+      clearTimeout(catalogIdleTimer);
+      catalogIdleTimer = null;
+    }
+    if (isCatalogOpen) {
+      catalogIdleTimer = setTimeout(function () {
+        closeCatalogModal();
+      }, 60000);
+    }
+  }
+
+  function openCatalogModal() {
+    if (isAdminOpen || isPinOpen) return;
+    if (isModalOpen) closeQrModal();
+    if (isZoomed) resetZoom(false);
+    isCatalogOpen = true;
+
+    if (slideTimer) {
+      clearTimeout(slideTimer);
+      slideTimer = null;
+    }
+    stopProgressBar();
+
+    if (catalogSubtitle) {
+      catalogSubtitle.innerHTML = '共 ' + photos.length + ' 款・點按任何一款即時放大瀏覽';
+    }
+
+    var html = [];
+    var idx, item, priceHtml, curCls;
+    for (idx = 0; idx < photos.length; idx++) {
+      item = photos[idx];
+      curCls = (idx === currentIndex) ? ' current' : '';
+      priceHtml = (showPrice && item.price)
+        ? ('<div class="catalog-price">' + escapeHtml(item.price) + '</div>')
+        : '';
+      html.push(
+        '<div class="catalog-col">' +
+          '<div class="catalog-item' + curCls + '" data-cat-idx="' + idx + '">' +
+            '<div class="catalog-thumb" style="background-image:url(\'' + item.src.replace(/'/g, "\\'") + '\')"></div>' +
+            '<div class="catalog-meta">' +
+              '<div class="catalog-name">' + escapeHtml(item.caption || ('款式 ' + (idx + 1))) + '</div>' +
+              priceHtml +
+            '</div>' +
+          '</div>' +
+        '</div>'
+      );
+    }
+    catalogGrid.innerHTML = html.join('');
+    catalogGrid.scrollTop = 0;
+    addClass(catalogModal, 'open');
+    catalogModal.setAttribute('aria-hidden', 'false');
+    resetCatalogIdleTimer();
+  }
+
+  function closeCatalogModal(skipResume) {
+    isCatalogOpen = false;
+    if (catalogIdleTimer) {
+      clearTimeout(catalogIdleTimer);
+      catalogIdleTimer = null;
+    }
+    removeClass(catalogModal, 'open');
+    catalogModal.setAttribute('aria-hidden', 'true');
+    // 關閉後清空縮圖 DOM 釋放舊 iPad 記憶體
+    catalogGrid.innerHTML = '';
+    if (skipResume !== true) {
+      if (!isPaused) {
+        scheduleNextSlide();
+      } else {
+        resetIdleResume();
+      }
     }
   }
 
@@ -1029,6 +1117,9 @@
     applyDisplayMode();
     applyTheme(currentTheme);
     photos = clonePhotos(draftPhotos);
+    if (btnCatalogCount) {
+      btnCatalogCount.innerHTML = '共 ' + photos.length + ' 款';
+    }
     saveLocalOverrides();
     closeAdminModal();
     showSlide(0);
@@ -1196,6 +1287,36 @@
       goManual(1);
     }, false);
 
+    if (btnCatalog) {
+      btnCatalog.addEventListener('click', function () {
+        openCatalogModal();
+      }, false);
+    }
+    if (catalogCloseBtn) {
+      catalogCloseBtn.addEventListener('click', function () {
+        closeCatalogModal(false);
+      }, false);
+    }
+    if (catalogBackdrop) {
+      catalogBackdrop.addEventListener('click', function () {
+        closeCatalogModal(false);
+      }, false);
+    }
+    if (catalogGrid) {
+      catalogGrid.addEventListener('scroll', resetCatalogIdleTimer, false);
+      catalogGrid.addEventListener('click', function (e) {
+        var target = e.target || e.srcElement;
+        while (target && target !== catalogGrid && (!target.getAttribute || target.getAttribute('data-cat-idx') === null)) {
+          target = target.parentNode;
+        }
+        if (target && target.getAttribute && target.getAttribute('data-cat-idx') !== null) {
+          var chosenIdx = Number(target.getAttribute('data-cat-idx'));
+          closeCatalogModal(true);
+          showSlide(chosenIdx);
+        }
+      }, false);
+    }
+
     qrCardBtn.addEventListener('click', function () {
       openQrModal();
     }, false);
@@ -1345,11 +1466,11 @@
   function setupAutoReload() {
     if (autoReloadMs > 0) {
       setTimeout(function () {
-        if (!isModalOpen && !isAdminOpen && !isPinOpen && !isZoomed) {
+        if (!isModalOpen && !isCatalogOpen && !isAdminOpen && !isPinOpen && !isZoomed) {
           window.location.reload(true);
         } else {
           setTimeout(function () {
-            if (!isAdminOpen && !isPinOpen && !isZoomed) {
+            if (!isCatalogOpen && !isAdminOpen && !isPinOpen && !isZoomed) {
               window.location.reload(true);
             }
           }, 120000);
