@@ -1,24 +1,25 @@
 /**
  * ============================================================
  * Chillveg 24 小時智能相簿引擎 (嚴格 ES5，專為舊 iPad 優化)
- * 支援：雙層緩衝、離線 QR Code、店員價錢管理面板（連按左上角標誌 5 下）
+ * 支援：雙層緩衝、離線 QR Code、店員密碼鎖 (2828)、
+ *       一鍵掃描網店圖片、刪除圖片、即時改價與顯示價錢開關
  * ============================================================
  */
 (function () {
   'use strict';
 
-  var STORAGE_KEY = 'chillveg_kiosk_overrides_v1';
+  var STORAGE_KEY = 'chillveg_kiosk_overrides_v2';
   var cfg = window.KIOSK_CONFIG || {};
   var rawPhotos = cfg.photos || [];
 
-  // 正規化相片清單：同時支援 'photos/01.jpg' 或 { src, caption, price, subtitle }
-  var photos = [];
+  // 正規化預設相片清單
+  var defaultPhotos = [];
   var i;
   for (i = 0; i < rawPhotos.length; i++) {
     if (typeof rawPhotos[i] === 'string') {
-      photos.push({ src: rawPhotos[i], caption: '', price: '', subtitle: '' });
+      defaultPhotos.push({ src: rawPhotos[i], caption: '', price: '', subtitle: '' });
     } else if (rawPhotos[i] && rawPhotos[i].src) {
-      photos.push({
+      defaultPhotos.push({
         src: rawPhotos[i].src,
         caption: rawPhotos[i].caption || '',
         price: rawPhotos[i].price || '',
@@ -27,9 +28,23 @@
     }
   }
 
-  // 本機儲存覆寫（顯示價錢開關＋每張相自訂價錢）
+  function clonePhotos(list) {
+    var out = [];
+    var idx;
+    for (idx = 0; idx < list.length; idx++) {
+      out.push({
+        src: list[idx].src || '',
+        caption: list[idx].caption || '',
+        price: list[idx].price || '',
+        subtitle: list[idx].subtitle || ''
+      });
+    }
+    return out;
+  }
+
+  // 實際播放清單與設定
+  var photos = clonePhotos(defaultPhotos);
   var showPrice = (cfg.showPrice !== false);
-  var priceOverrides = {};
 
   function loadLocalOverrides() {
     try {
@@ -39,8 +54,8 @@
       if (parsed && typeof parsed.showPrice === 'boolean') {
         showPrice = parsed.showPrice;
       }
-      if (parsed && parsed.prices && typeof parsed.prices === 'object') {
-        priceOverrides = parsed.prices;
+      if (parsed && parsed.photos && parsed.photos.length > 0) {
+        photos = clonePhotos(parsed.photos);
       }
     } catch (e) {}
   }
@@ -49,7 +64,7 @@
     try {
       var payload = {
         showPrice: showPrice,
-        prices: priceOverrides
+        photos: photos
       };
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
       return true;
@@ -60,18 +75,10 @@
 
   function clearLocalOverrides() {
     showPrice = (cfg.showPrice !== false);
-    priceOverrides = {};
+    photos = clonePhotos(defaultPhotos);
     try {
       window.localStorage.removeItem(STORAGE_KEY);
     } catch (e) {}
-  }
-
-  function getEffectivePrice(item) {
-    if (!item) return '';
-    if (Object.prototype.hasOwnProperty.call(priceOverrides, item.src)) {
-      return priceOverrides[item.src];
-    }
-    return item.price || '';
   }
 
   var intervalMs = Math.max(2, Number(cfg.slideIntervalSeconds) || 6) * 1000;
@@ -131,6 +138,8 @@
   var adminBackdrop = document.getElementById('admin-backdrop');
   var adminCloseX = document.getElementById('admin-close-x');
   var adminPriceToggle = document.getElementById('admin-price-toggle');
+  var adminScanBtn = document.getElementById('admin-scan-btn');
+  var adminScanStatus = document.getElementById('admin-scan-status');
   var adminPhotoList = document.getElementById('admin-photo-list');
   var adminSaveBtn = document.getElementById('admin-save-btn');
   var adminResetBtn = document.getElementById('admin-reset-btn');
@@ -146,6 +155,7 @@
   var pinBuffer = '';
   var requiredPin = String(cfg.adminPin || '2828');
   var draftShowPrice = true;
+  var draftPhotos = [];
   var slideTimer = null;
   var idleResumeTimer = null;
   var modalCountdownTimer = null;
@@ -155,7 +165,6 @@
   var progressStartTime = 0;
   var progressRafTimer = null;
 
-  // 連按 5 下觸發店員管理
   var brandTapCount = 0;
   var brandTapTimer = null;
 
@@ -194,11 +203,10 @@
     }, 2400);
   }
 
-  // 更新目前畫面嘅標題與價錢文字
   function renderCurrentCaption() {
     if (cfg.showCaption === false || currentIndex < 0 || !photos[currentIndex]) return;
     var item = photos[currentIndex];
-    var effPrice = getEffectivePrice(item);
+    var effPrice = item.price || '';
     var subText = item.subtitle || '';
 
     captionEl.innerHTML = escapeHtml(item.caption || '');
@@ -228,7 +236,6 @@
       addClass(appEl, 'mode-cover');
     }
 
-    // 轉場時間
     var trValue = 'opacity ' + (transitionMs / 1000) + 's ease-in-out';
     slideA.style.webkitTransition = trValue;
     slideA.style.transition = trValue;
@@ -242,7 +249,6 @@
       addClass(captionWrapEl, 'hidden');
     }
 
-    // 網店按鈕
     btnWebsite.href = websiteUrl;
     btnWebsiteLabel.innerHTML = escapeHtml(websiteBtnText);
     btnWebsiteUrl.innerHTML = escapeHtml(websiteDisplay);
@@ -250,7 +256,6 @@
       addClass(btnWebsite, 'hidden');
     }
 
-    // QR Code 卡片與彈窗
     modalShopName.innerHTML = escapeHtml(shopName);
     modalShopTagline.innerHTML = escapeHtml(shopTagline);
     modalUrlText.innerHTML = escapeHtml(websiteUrl);
@@ -320,7 +325,8 @@
   function showSlide(targetIndex) {
     if (!photos.length) {
       captionEl.innerHTML = '尚未加入相片';
-      subtitleEl.innerHTML = '請於 config.js 加入相片路徑';
+      subtitleEl.innerHTML = '請按右上角齒輪掃描網店圖片';
+      counterEl.innerHTML = '0 / 0';
       return;
     }
 
@@ -392,7 +398,7 @@
       clearTimeout(idleResumeTimer);
       idleResumeTimer = null;
     }
-    if (isPaused && !isModalOpen && !isAdminOpen) {
+    if (isPaused && !isModalOpen && !isAdminOpen && !isPinOpen) {
       idleResumeTimer = setTimeout(function () {
         setPaused(false, true);
       }, idleResumeMs);
@@ -437,7 +443,7 @@
 
   // 7. 放大版 QR Code 視窗
   function openQrModal() {
-    if (isAdminOpen) return;
+    if (isAdminOpen || isPinOpen) return;
     isModalOpen = true;
     addClass(qrModal, 'open');
     qrModal.setAttribute('aria-hidden', 'false');
@@ -479,7 +485,7 @@
     }
   }
 
-  // 8. 店員密碼與價錢管理面板
+  // 8. 店員密碼與價錢／圖片管理面板
   function renderPinDots() {
     var dots = pinDotsEl.querySelectorAll('.pin-dot');
     var k;
@@ -566,28 +572,109 @@
     }
   }
 
+  function syncInputsToDraft() {
+    var inputs = adminPhotoList.querySelectorAll('.admin-price-input');
+    var j, idx, val;
+    for (j = 0; j < inputs.length; j++) {
+      idx = Number(inputs[j].getAttribute('data-idx'));
+      val = (inputs[j].value || '').replace(/^\s+|\s+$/g, '');
+      if (draftPhotos[idx]) {
+        draftPhotos[idx].price = val;
+      }
+    }
+  }
+
   function buildAdminList() {
     var html = [];
-    var idx, item, effPrice;
-    for (idx = 0; idx < photos.length; idx++) {
-      item = photos[idx];
-      effPrice = getEffectivePrice(item);
+    var idx, item;
+    if (!draftPhotos.length) {
+      adminPhotoList.innerHTML = '<div style="padding:18px;text-align:center;color:#718074;font-size:14px;">目前沒有相片，請按上方「一鍵自動掃描網店圖片」或「重設預設值」</div>';
+      return;
+    }
+    for (idx = 0; idx < draftPhotos.length; idx++) {
+      item = draftPhotos[idx];
       html.push(
         '<div class="admin-item">' +
           '<div class="admin-thumb" style="background-image:url(\'' + item.src.replace(/'/g, "\\'") + '\')"></div>' +
           '<div class="admin-item-name">' + escapeHtml(item.caption || ('相片 ' + (idx + 1))) + '</div>' +
-          '<input type="text" class="admin-price-input" data-idx="' + idx + '" value="' + escapeHtml(effPrice) + '" placeholder="例如 HK$688.00">' +
+          '<button type="button" class="admin-del-btn" data-del-idx="' + idx + '">刪除</button>' +
+          '<input type="text" class="admin-price-input" data-idx="' + idx + '" value="' + escapeHtml(item.price || '') + '" placeholder="例如 HK$688.00">' +
         '</div>'
       );
     }
     adminPhotoList.innerHTML = html.join('');
   }
 
+  function scanWebsiteCatalog() {
+    syncInputsToDraft();
+    adminScanBtn.disabled = true;
+    adminScanBtn.innerHTML = '掃描中...';
+    adminScanStatus.innerHTML = '正在讀取 chillveg.store 最新產品圖片...';
+
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', 'catalog.json?t=' + (new Date()).getTime(), true);
+    xhr.onreadystatechange = function () {
+      if (xhr.readyState !== 4) return;
+      adminScanBtn.disabled = false;
+      adminScanBtn.innerHTML = '一鍵自動掃描網店圖片';
+
+      if (xhr.status >= 200 && xhr.status < 300) {
+        try {
+          var data = JSON.parse(xhr.responseText);
+          var scanned = (data && data.photos) ? data.photos : [];
+          if (!scanned.length) {
+            adminScanStatus.innerHTML = '暫時未搵到網店產品相片';
+            return;
+          }
+
+          // 建立現有款式索引，避免重複加入，同時補入新款式
+          var existingMap = {};
+          var k;
+          for (k = 0; k < draftPhotos.length; k++) {
+            var keyName = (draftPhotos[k].caption || draftPhotos[k].src).toUpperCase();
+            existingMap[keyName] = true;
+          }
+
+          var addedCount = 0;
+          for (k = 0; k < scanned.length; k++) {
+            var sItem = scanned[k];
+            var sKey = (sItem.caption || sItem.src).toUpperCase();
+            if (!existingMap[sKey]) {
+              draftPhotos.push({
+                src: sItem.src,
+                caption: sItem.caption || '',
+                price: sItem.price || '',
+                subtitle: sItem.subtitle || 'Chillveg 精選款式'
+              });
+              existingMap[sKey] = true;
+              addedCount++;
+            }
+          }
+
+          buildAdminList();
+          var updatedInfo = data.updatedAt ? ('（更新時間：' + data.updatedAt + '）') : '';
+          if (addedCount > 0) {
+            adminScanStatus.innerHTML = '成功新增 ' + addedCount + ' 張網店圖片！共 ' + draftPhotos.length + ' 張，記得按「儲存」' + updatedInfo;
+          } else {
+            adminScanStatus.innerHTML = '已經包含晒網店最新 ' + draftPhotos.length + ' 張圖片！' + updatedInfo;
+          }
+        } catch (e) {
+          adminScanStatus.innerHTML = '讀取網店資料失敗，請稍後重試';
+        }
+      } else {
+        adminScanStatus.innerHTML = '無法連線掃描，請檢查 Wi-Fi';
+      }
+    };
+    xhr.send();
+  }
+
   function openAdminModal() {
     if (isModalOpen) closeQrModal();
     isAdminOpen = true;
     draftShowPrice = showPrice;
+    draftPhotos = clonePhotos(photos);
     renderAdminToggleBtn();
+    adminScanStatus.innerHTML = '目前共 ' + draftPhotos.length + ' 張相片・可掃描網店最新產品';
     buildAdminList();
     addClass(adminModal, 'open');
     adminModal.setAttribute('aria-hidden', 'false');
@@ -610,34 +697,32 @@
   }
 
   function saveAdminChanges() {
-    showPrice = draftShowPrice;
-    var inputs = adminPhotoList.querySelectorAll('.admin-price-input');
-    var j, idx, val;
-    for (j = 0; j < inputs.length; j++) {
-      idx = Number(inputs[j].getAttribute('data-idx'));
-      val = (inputs[j].value || '').replace(/^\s+|\s+$/g, '');
-      if (photos[idx]) {
-        priceOverrides[photos[idx].src] = val;
-      }
+    syncInputsToDraft();
+    if (!draftPhotos.length) {
+      showToast('請至少保留 1 張相片！');
+      return;
     }
+    showPrice = draftShowPrice;
+    photos = clonePhotos(draftPhotos);
     saveLocalOverrides();
-    renderCurrentCaption();
     closeAdminModal();
-    showToast(showPrice ? '已儲存價錢設定' : '已儲存設定（隱藏價錢）');
+    showSlide(0);
+    showToast('已儲存設定（共 ' + photos.length + ' 張相片）');
   }
 
   function resetAdminChanges() {
     clearLocalOverrides();
     draftShowPrice = showPrice;
+    draftPhotos = clonePhotos(photos);
     renderAdminToggleBtn();
+    adminScanStatus.innerHTML = '已還原預設 ' + draftPhotos.length + ' 張相片';
     buildAdminList();
-    renderCurrentCaption();
-    showToast('已重設回網站預設價錢');
+    showSlide(0);
+    showToast('已重設回預設相片與價錢');
   }
 
   // 9. 綁定事件
   function bindEvents() {
-    // 右上角半透明齒輪設定按鈕（需先輸入密碼）
     if (btnSettings) {
       btnSettings.addEventListener('click', function (e) {
         if (e && e.stopPropagation) e.stopPropagation();
@@ -645,7 +730,6 @@
       }, false);
     }
 
-    // 密碼鍵盤事件
     if (pinKeypadEl) {
       pinKeypadEl.addEventListener('click', function (e) {
         var target = e.target || e.srcElement;
@@ -666,7 +750,6 @@
       }, false);
     }
 
-    // 保留連按左上角 Chillveg 標誌 5 下作為後備開啟方式
     if (brandBoxEl) {
       brandBoxEl.addEventListener('click', function (e) {
         if (e && e.stopPropagation) e.stopPropagation();
@@ -686,6 +769,24 @@
     adminPriceToggle.addEventListener('click', function () {
       draftShowPrice = !draftShowPrice;
       renderAdminToggleBtn();
+    }, false);
+
+    if (adminScanBtn) {
+      adminScanBtn.addEventListener('click', scanWebsiteCatalog, false);
+    }
+
+    // 單張圖片刪除按鈕（事件委派）
+    adminPhotoList.addEventListener('click', function (e) {
+      var target = e.target || e.srcElement;
+      if (target && target.getAttribute && target.getAttribute('data-del-idx') !== null) {
+        syncInputsToDraft();
+        var delIdx = Number(target.getAttribute('data-del-idx'));
+        if (delIdx >= 0 && delIdx < draftPhotos.length) {
+          draftPhotos.splice(delIdx, 1);
+          buildAdminList();
+          adminScanStatus.innerHTML = '已移除 1 張，剩餘 ' + draftPhotos.length + ' 張（按「儲存」生效）';
+        }
+      }
     }, false);
 
     adminSaveBtn.addEventListener('click', saveAdminChanges, false);
@@ -728,7 +829,6 @@
       closeQrModal();
     }, false);
 
-    // 手指左右掃動切換相片
     var touchStartX = 0;
     var touchStartY = 0;
     var touchMoved = false;
@@ -762,6 +862,10 @@
     }, false);
 
     document.addEventListener('keydown', function (e) {
+      if (isPinOpen) {
+        if ((e.keyCode || e.which) === 27) closePinModal(true);
+        return;
+      }
       if (isAdminOpen) {
         if ((e.keyCode || e.which) === 27) closeAdminModal();
         return;
@@ -778,11 +882,11 @@
   function setupAutoReload() {
     if (autoReloadMs > 0) {
       setTimeout(function () {
-        if (!isModalOpen && !isAdminOpen) {
+        if (!isModalOpen && !isAdminOpen && !isPinOpen) {
           window.location.reload(true);
         } else {
           setTimeout(function () {
-            if (!isAdminOpen) {
+            if (!isAdminOpen && !isPinOpen) {
               window.location.reload(true);
             }
           }, 120000);

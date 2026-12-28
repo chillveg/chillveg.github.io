@@ -890,6 +890,52 @@ html, body {
   background-color: #4E8A57;
 }
 
+.admin-scan-row {
+  margin-top: 10px;
+  padding: 10px 14px;
+  background-color: #EAF3EC;
+  border: 1px solid #CFE2D3;
+  border-radius: 14px;
+}
+
+.admin-scan-row:after {
+  content: "";
+  display: table;
+  clear: both;
+}
+
+.admin-scan-btn {
+  float: left;
+  padding: 9px 15px;
+  border: none;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #FFFFFF;
+  background-color: #3D7A47;
+  cursor: pointer;
+  outline: none;
+}
+
+.admin-scan-btn:active {
+  background-color: #2E6137;
+}
+
+.admin-scan-btn:disabled {
+  background-color: #8EA692;
+  cursor: default;
+}
+
+.admin-scan-status {
+  float: right;
+  width: 56%;
+  font-size: 12px;
+  color: #3B543F;
+  line-height: 1.4;
+  text-align: right;
+  padding-top: 2px;
+}
+
 .admin-list-title {
   margin-top: 14px;
   margin-bottom: 8px;
@@ -936,9 +982,9 @@ html, body {
 
 .admin-item-name {
   float: left;
-  width: 110px;
+  width: 96px;
   line-height: 44px;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 700;
   color: #1F2E22;
   overflow: hidden;
@@ -946,13 +992,34 @@ html, body {
   white-space: nowrap;
 }
 
+.admin-del-btn {
+  float: right;
+  height: 36px;
+  margin-top: 4px;
+  margin-left: 8px;
+  padding: 0 11px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #C94A38;
+  background-color: #FBECE9;
+  border: 1px solid #F1C8C1;
+  border-radius: 8px;
+  cursor: pointer;
+  outline: none;
+}
+
+.admin-del-btn:active {
+  background-color: #C94A38;
+  color: #FFFFFF;
+}
+
 .admin-price-input {
   float: right;
-  width: 170px;
-  height: 38px;
-  margin-top: 3px;
-  padding: 6px 10px;
-  font-size: 15px;
+  width: 135px;
+  height: 36px;
+  margin-top: 4px;
+  padding: 6px 9px;
+  font-size: 14px;
   color: #1A241C;
   background-color: #FBF9F4;
   border: 1px solid #C9D3CB;
@@ -984,11 +1051,24 @@ html, body {
   }
 
   .admin-item-name {
-    width: 85px;
-    font-size: 14px;
+    width: 72px;
+    font-size: 13px;
   }
 
   .admin-price-input {
-    width: 130px;
+    width: 102px;
+    font-size: 13px;
+  }
+
+  .admin-scan-btn {
+    float: none;
+    width: 100%;
+    margin-bottom: 6px;
+  }
+
+  .admin-scan-status {
+    float: none;
+    width: 100%;
+    text-align: left;
   }
 }
