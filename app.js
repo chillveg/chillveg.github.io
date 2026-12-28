@@ -172,8 +172,8 @@
 
     if (window.SimpleQR) {
       try {
-        window.SimpleQR.render(qrMiniWrap, websiteUrl, 78);
-        window.SimpleQR.render(qrLargeWrap, websiteUrl, 210);
+        window.SimpleQR.render(qrMiniWrap, websiteUrl, 148);
+        window.SimpleQR.render(qrLargeWrap, websiteUrl, 220);
       } catch (e) {
         addClass(qrCardBtn, 'hidden');
       }

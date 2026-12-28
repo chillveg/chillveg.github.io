@@ -328,7 +328,7 @@ html, body {
   position: absolute;
   left: 26px;
   bottom: 14px;
-  right: 320px;
+  right: 400px;
   pointer-events: none;
 }
 
@@ -414,12 +414,12 @@ html, body {
   vertical-align: bottom;
   background-color: #FFFFFF;
   border: none;
-  border-radius: 14px;
-  padding: 7px 7px 5px 7px;
+  border-radius: 16px;
+  padding: 10px 10px 8px 10px;
   text-align: center;
   cursor: pointer;
   outline: none;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.38);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
 }
 
 .qr-card-btn:active {
@@ -427,24 +427,24 @@ html, body {
 }
 
 .qr-mini-wrap {
-  width: 78px;
-  height: 78px;
+  width: 148px;
+  height: 148px;
   margin: 0 auto;
 }
 
 .qr-mini-wrap canvas,
 .qr-mini-wrap table {
   display: block;
-  width: 78px;
-  height: 78px;
+  width: 148px;
+  height: 148px;
 }
 
 .qr-mini-label {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   color: #1F3523;
-  margin-top: 4px;
-  letter-spacing: 0.4px;
+  margin-top: 6px;
+  letter-spacing: 0.5px;
 }
 
 /* ---------- 進度條 ---------- */
@@ -622,7 +622,7 @@ html, body {
   .bottom-left {
     left: 16px;
     right: 16px;
-    bottom: 118px;
+    bottom: 175px;
   }
 
   .slide-caption {
@@ -640,8 +640,8 @@ html, body {
   .qr-mini-wrap,
   .qr-mini-wrap canvas,
   .qr-mini-wrap table {
-    width: 68px;
-    height: 68px;
+    width: 120px;
+    height: 120px;
   }
 }
 
