@@ -28,7 +28,8 @@ window.KIOSK_CONFIG = {
                                // 'cover'   = 填滿成個畫面（可能會裁切少少邊緣）
   theme: 'cream',              // 'cream' 奶油米白 | 'sage' 清新綠意 | 'peach' 暖陽杏色 | 'dark' 暗黑畫廊
   showClock: false,            // true = 右上角顯示時間 | false = 隱藏
-  showCaption: true,           // true = 左下角顯示相片標題 | false = 隱藏
+  showCaption: true,           // true = 左下角顯示相片標題區 | false = 隱藏
+  showTitle: true,             // true = 顯示產品名稱 | false = 隱藏產品名稱（可於網頁內即時切換）
   showPrice: true,             // true = 顯示價錢 | false = 隱藏價錢（亦可於網頁內即時切換）
   showQrCorner: true,          // true = 右下角顯示 QR Code | false = 隱藏
   showWebsiteButton: true,     // true = 顯示「瀏覽網店」按鈕 | false = 隱藏

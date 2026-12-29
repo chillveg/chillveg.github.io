@@ -44,6 +44,7 @@
 
   // 實際播放清單與設定
   var photos = clonePhotos(defaultPhotos);
+  var showTitle = (cfg.showTitle !== false);
   var showPrice = (cfg.showPrice !== false);
   var slideIntervalSec = Math.max(2, Number(cfg.slideIntervalSeconds) || 6);
   var displayMode = (cfg.displayMode === 'cover') ? 'cover' : 'contain';
@@ -59,6 +60,9 @@
       var raw = window.localStorage.getItem(STORAGE_KEY);
       if (!raw) return;
       var parsed = JSON.parse(raw);
+      if (parsed && typeof parsed.showTitle === 'boolean') {
+        showTitle = parsed.showTitle;
+      }
       if (parsed && typeof parsed.showPrice === 'boolean') {
         showPrice = parsed.showPrice;
       }
@@ -80,6 +84,7 @@
   function saveLocalOverrides() {
     try {
       var payload = {
+        showTitle: showTitle,
         showPrice: showPrice,
         slideIntervalSeconds: slideIntervalSec,
         displayMode: displayMode,
@@ -94,6 +99,7 @@
   }
 
   function clearLocalOverrides() {
+    showTitle = (cfg.showTitle !== false);
     showPrice = (cfg.showPrice !== false);
     slideIntervalSec = Math.max(2, Number(cfg.slideIntervalSeconds) || 6);
     displayMode = (cfg.displayMode === 'cover') ? 'cover' : 'contain';
@@ -168,6 +174,7 @@
   var adminModal = document.getElementById('admin-modal');
   var adminBackdrop = document.getElementById('admin-backdrop');
   var adminCloseX = document.getElementById('admin-close-x');
+  var adminTitleToggle = document.getElementById('admin-title-toggle');
   var adminPriceToggle = document.getElementById('admin-price-toggle');
   var adminThemeGroup = document.getElementById('admin-theme-group');
   var adminSpeedGroup = document.getElementById('admin-speed-group');
@@ -195,6 +202,7 @@
   var isAdminOpen = false;
   var pinBuffer = '';
   var requiredPin = String(cfg.adminPin || '2828');
+  var draftShowTitle = true;
   var draftShowPrice = true;
   var draftIntervalSec = 6;
   var draftDisplayMode = 'contain';
@@ -253,11 +261,20 @@
     var effPrice = item.price || '';
     var subText = item.subtitle || '';
 
-    captionEl.innerHTML = escapeHtml(item.caption || '');
+    if (showTitle) {
+      captionEl.innerHTML = escapeHtml(item.caption || '');
+      removeClass(captionEl, 'hidden');
+    } else {
+      captionEl.innerHTML = '';
+      addClass(captionEl, 'hidden');
+    }
+
     if (showPrice && effPrice) {
       subtitleEl.innerHTML = escapeHtml(subText ? (subText + '・' + effPrice) : effPrice);
-    } else {
+    } else if (showTitle) {
       subtitleEl.innerHTML = escapeHtml(subText);
+    } else {
+      subtitleEl.innerHTML = '';
     }
   }
 
@@ -818,21 +835,24 @@
     }
 
     var html = [];
-    var idx, item, priceHtml, curCls;
+    var idx, item, nameHtml, priceHtml, metaHtml, curCls;
     for (idx = 0; idx < photos.length; idx++) {
       item = photos[idx];
       curCls = (idx === currentIndex) ? ' current' : '';
+      nameHtml = showTitle
+        ? ('<div class="catalog-name">' + escapeHtml(item.caption || ('款式 ' + (idx + 1))) + '</div>')
+        : '';
       priceHtml = (showPrice && item.price)
         ? ('<div class="catalog-price">' + escapeHtml(item.price) + '</div>')
+        : '';
+      metaHtml = (nameHtml || priceHtml)
+        ? ('<div class="catalog-meta">' + nameHtml + priceHtml + '</div>')
         : '';
       html.push(
         '<div class="catalog-col">' +
           '<div class="catalog-item' + curCls + '" data-cat-idx="' + idx + '">' +
             '<div class="catalog-thumb" style="background-image:url(\'' + getThumbSrc(item.src).replace(/'/g, "\\'") + '\')"></div>' +
-            '<div class="catalog-meta">' +
-              '<div class="catalog-name">' + escapeHtml(item.caption || ('款式 ' + (idx + 1))) + '</div>' +
-              priceHtml +
-            '</div>' +
+            metaHtml +
           '</div>' +
         '</div>'
       );
@@ -941,6 +961,15 @@
   }
 
   function renderAdminToggleBtn() {
+    if (adminTitleToggle) {
+      if (draftShowTitle) {
+        addClass(adminTitleToggle, 'on');
+        adminTitleToggle.innerHTML = '已開啟';
+      } else {
+        removeClass(adminTitleToggle, 'on');
+        adminTitleToggle.innerHTML = '已關閉';
+      }
+    }
     if (draftShowPrice) {
       addClass(adminPriceToggle, 'on');
       adminPriceToggle.innerHTML = '已開啟';
@@ -1077,6 +1106,7 @@
   function openAdminModal() {
     if (isModalOpen) closeQrModal();
     isAdminOpen = true;
+    draftShowTitle = showTitle;
     draftShowPrice = showPrice;
     draftIntervalSec = slideIntervalSec;
     draftDisplayMode = displayMode;
@@ -1113,6 +1143,7 @@
       showToast('請至少保留 1 張相片！');
       return;
     }
+    showTitle = draftShowTitle;
     showPrice = draftShowPrice;
     slideIntervalSec = draftIntervalSec;
     intervalMs = slideIntervalSec * 1000;
@@ -1135,6 +1166,7 @@
     intervalMs = slideIntervalSec * 1000;
     applyDisplayMode();
     applyTheme(currentTheme);
+    draftShowTitle = showTitle;
     draftShowPrice = showPrice;
     draftIntervalSec = slideIntervalSec;
     draftDisplayMode = displayMode;
@@ -1190,6 +1222,13 @@
             brandTapCount = 0;
           }, 2500);
         }
+      }, false);
+    }
+
+    if (adminTitleToggle) {
+      adminTitleToggle.addEventListener('click', function () {
+        draftShowTitle = !draftShowTitle;
+        renderAdminToggleBtn();
       }, false);
     }
 
