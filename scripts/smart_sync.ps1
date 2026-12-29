@@ -257,7 +257,7 @@ try {
         Write-Host ""
         Write-Host "============================================================" -ForegroundColor Green
         Write-Host "  全部完成！約 1 分鐘後 iPad 重整就會播最新相片：" -ForegroundColor Green
-        Write-Host "  https://chillveg.github.io/Chillveg/" -ForegroundColor White
+        Write-Host "  https://chillveg.github.io/" -ForegroundColor White
         Write-Host "============================================================" -ForegroundColor Green
     } else {
         Write-Host "  所有相片已經係最新狀態，無需重複上傳！" -ForegroundColor Green
