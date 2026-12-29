@@ -487,12 +487,15 @@
 
     if (window.SimpleQR) {
       try {
-        window.SimpleQR.render(qrMiniWrap, websiteUrl, 148);
+        window.SimpleQR.render(qrMiniWrap, websiteUrl, 160);
         window.SimpleQR.render(qrLargeWrap, websiteUrl, 220);
       } catch (e) {
         addClass(qrCardBtn, 'hidden');
       }
     }
+
+    // 產生 QR Code 後再做一次等比例縮放，確保畫布同白框 100% 貼合
+    updateFrameBounds();
   }
 
   // 2. 時鐘更新
