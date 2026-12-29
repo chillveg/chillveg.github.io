@@ -290,50 +290,6 @@
     }
   }
 
-  function fitSinglePhoto(imgEl) {
-    if (!imgEl || !imgEl.naturalWidth || !imgEl.naturalHeight) return;
-    var vw = window.innerWidth || 1024;
-    var vh = window.innerHeight || 768;
-    var isPortrait = vh > vw;
-
-    // 計算安全顯示空間（避開頂部 Logo 列同底部資訊／QR 列）
-    var topPad = isPortrait ? Math.round(vh * 0.11) : Math.round(vh * 0.12);
-    var botPad = isPortrait ? Math.round(vh * 0.24) : Math.round(vh * 0.18);
-    var sidePad = isPortrait ? Math.round(vw * 0.05) : Math.round(vw * 0.07);
-
-    if (topPad < 74) topPad = 74;
-    if (botPad < 135) botPad = 135;
-    if (sidePad < 20) sidePad = 20;
-
-    var availW = Math.max(180, vw - sidePad * 2);
-    var availH = Math.max(180, vh - topPad - botPad);
-
-    // 按相片原始長闊比自動等比例放大或縮小，絕不變形、絕不裁切
-    var imgRatio = imgEl.naturalWidth / imgEl.naturalHeight;
-    var boxRatio = availW / availH;
-    var fitW, fitH;
-    if (imgRatio > boxRatio) {
-      fitW = availW;
-      fitH = availW / imgRatio;
-    } else {
-      fitH = availH;
-      fitW = availH * imgRatio;
-    }
-
-    imgEl.style.width = Math.round(fitW) + 'px';
-    imgEl.style.height = Math.round(fitH) + 'px';
-    imgEl.style.maxWidth = 'none';
-    imgEl.style.maxHeight = 'none';
-
-    var cell = imgEl.parentNode;
-    if (cell && cell.style) {
-      cell.style.paddingTop = topPad + 'px';
-      cell.style.paddingBottom = botPad + 'px';
-      cell.style.paddingLeft = sidePad + 'px';
-      cell.style.paddingRight = sidePad + 'px';
-    }
-  }
-
   function applyResponsiveUI() {
     var vw = window.innerWidth || 1024;
     var vh = window.innerHeight || 768;
@@ -355,11 +311,6 @@
     if (qrMiniWrap) {
       qrMiniWrap.style.width = qrSize + 'px';
       qrMiniWrap.style.height = qrSize + 'px';
-      var qrInner = qrMiniWrap.firstChild;
-      if (qrInner && qrInner.style) {
-        qrInner.style.width = qrSize + 'px';
-        qrInner.style.height = qrSize + 'px';
-      }
     }
 
     // 品牌 Logo 與字體自動等比例縮放
@@ -394,11 +345,6 @@
 
   function updateFrameBounds() {
     applyResponsiveUI();
-    var imgs = document.querySelectorAll('.slide-photo');
-    var k;
-    for (k = 0; k < imgs.length; k++) {
-      fitSinglePhoto(imgs[k]);
-    }
   }
 
   function applyDisplayMode() {
@@ -652,28 +598,13 @@
       var bgUrl = 'url("' + item.src.replace(/"/g, '\\"') + '")';
       var imgDiv = incoming.querySelector('.slide-image');
       var ambDiv = incoming.querySelector('.slide-ambient');
-      var photoImg = incoming.querySelector('.slide-photo');
 
       removeClass(imgDiv, 'zoom-anim');
       imgDiv.style.webkitTransform = 'translate3d(0, 0, 0) scale(1)';
       imgDiv.style.transform = 'translate3d(0, 0, 0) scale(1)';
 
-      // 完整顯示模式用圓角畫框 <img>；填滿全螢幕模式用 background-image
-      if (displayMode === 'cover') {
-        imgDiv.style.backgroundImage = bgUrl;
-      } else {
-        imgDiv.style.backgroundImage = 'none';
-      }
-      if (photoImg) {
-        photoImg.onload = function () {
-          fitSinglePhoto(photoImg);
-        };
-        photoImg.src = item.src;
-        photoImg.alt = item.caption || 'Chillveg';
-        if (photoImg.complete && photoImg.naturalWidth) {
-          fitSinglePhoto(photoImg);
-        }
-      }
+      // 所有模式統一用純 CSS 全螢幕正中定位，絕不偏右、絕無多餘白邊
+      imgDiv.style.backgroundImage = bgUrl;
       if (currentTheme === 'dark' && displayMode !== 'cover') {
         ambDiv.style.backgroundImage = bgUrl;
       } else {

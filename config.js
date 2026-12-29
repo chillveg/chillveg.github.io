@@ -24,8 +24,8 @@ window.KIOSK_CONFIG = {
   // 4. 播放與畫面設定
   slideIntervalSeconds: 6,     // 每張相停留秒數（建議 5 - 10 秒）
   transitionMs: 900,           // 淡入淡出轉場速度（毫秒，舊 iPad 建議 800 - 1000）
-  displayMode: 'contain',      // 'contain' = 完整顯示整張相唔裁切（最啱花束相）
-                               // 'cover'   = 填滿成個畫面（可能會裁切少少邊緣）
+  displayMode: 'cover',        // 'cover'   = 每張相同一個 Full Screen 填滿全螢幕（預設）
+                               // 'contain' = 完整顯示整張相唔裁切
   theme: 'cream',              // 'cream' 奶油米白 | 'sage' 清新綠意 | 'peach' 暖陽杏色 | 'dark' 暗黑畫廊
   showClock: false,            // true = 右上角顯示時間 | false = 隱藏
   showCaption: true,           // true = 左下角顯示相片標題區 | false = 隱藏
