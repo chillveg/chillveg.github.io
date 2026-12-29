@@ -797,6 +797,10 @@
     }
   }
 
+  function getThumbSrc(src) {
+    return String(src || '').replace('/800x.', '/375x.');
+  }
+
   function openCatalogModal() {
     if (isAdminOpen || isPinOpen) return;
     if (isModalOpen) closeQrModal();
@@ -824,7 +828,7 @@
       html.push(
         '<div class="catalog-col">' +
           '<div class="catalog-item' + curCls + '" data-cat-idx="' + idx + '">' +
-            '<div class="catalog-thumb" style="background-image:url(\'' + item.src.replace(/'/g, "\\'") + '\')"></div>' +
+            '<div class="catalog-thumb" style="background-image:url(\'' + getThumbSrc(item.src).replace(/'/g, "\\'") + '\')"></div>' +
             '<div class="catalog-meta">' +
               '<div class="catalog-name">' + escapeHtml(item.caption || ('款式 ' + (idx + 1))) + '</div>' +
               priceHtml +
@@ -997,7 +1001,7 @@
       item = draftPhotos[idx];
       html.push(
         '<div class="admin-item">' +
-          '<div class="admin-thumb" style="background-image:url(\'' + item.src.replace(/'/g, "\\'") + '\')"></div>' +
+          '<div class="admin-thumb" style="background-image:url(\'' + getThumbSrc(item.src).replace(/'/g, "\\'") + '\')"></div>' +
           '<div class="admin-item-name">' + escapeHtml(item.caption || ('相片 ' + (idx + 1))) + '</div>' +
           '<button type="button" class="admin-del-btn" data-del-idx="' + idx + '">刪除</button>' +
           '<input type="text" class="admin-price-input" data-idx="' + idx + '" value="' + escapeHtml(item.price || '') + '" placeholder="例如 HK$688.00">' +

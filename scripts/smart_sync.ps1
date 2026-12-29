@@ -252,6 +252,7 @@ try {
     $status = & git status --porcelain
     if ($status) {
         & git commit -m "Smart sync Chillveg photos and catalog"
+        & git pull --no-rebase -X ours origin main
         & git push origin main
         Write-Host ""
         Write-Host "============================================================" -ForegroundColor Green
