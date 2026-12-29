@@ -44,11 +44,17 @@
 
   // 實際播放清單與設定
   var photos = clonePhotos(defaultPhotos);
+  var deletedKeys = {};
   var showTitle = (cfg.showTitle !== false);
   var showPrice = (cfg.showPrice !== false);
   var slideIntervalSec = Math.max(2, Number(cfg.slideIntervalSeconds) || 6);
   var displayMode = (cfg.displayMode === 'cover') ? 'cover' : 'contain';
   var currentTheme = cfg.theme || 'cream';
+
+  function getPhotoKey(item) {
+    if (!item) return '';
+    return String(item.caption || item.src || '').toUpperCase();
+  }
 
   function isValidTheme(t) {
     return t === 'cream' || t === 'sage' || t === 'peach' || t === 'dark';
@@ -75,6 +81,9 @@
       if (parsed && isValidTheme(parsed.theme)) {
         currentTheme = parsed.theme;
       }
+      if (parsed && parsed.deletedKeys && typeof parsed.deletedKeys === 'object') {
+        deletedKeys = parsed.deletedKeys;
+      }
       if (parsed && parsed.photos && parsed.photos.length > 0) {
         photos = clonePhotos(parsed.photos);
       }
@@ -89,6 +98,7 @@
         slideIntervalSeconds: slideIntervalSec,
         displayMode: displayMode,
         theme: currentTheme,
+        deletedKeys: deletedKeys,
         photos: photos
       };
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
@@ -104,6 +114,7 @@
     slideIntervalSec = Math.max(2, Number(cfg.slideIntervalSeconds) || 6);
     displayMode = (cfg.displayMode === 'cover') ? 'cover' : 'contain';
     currentTheme = isValidTheme(cfg.theme) ? cfg.theme : 'cream';
+    deletedKeys = {};
     photos = clonePhotos(defaultPhotos);
     try {
       window.localStorage.removeItem(STORAGE_KEY);
@@ -208,6 +219,7 @@
   var draftDisplayMode = 'contain';
   var draftTheme = 'cream';
   var draftPhotos = [];
+  var draftDeletedKeys = {};
   var slideTimer = null;
   var idleResumeTimer = null;
   var modalCountdownTimer = null;
@@ -1082,6 +1094,9 @@
                 subtitle: sItem.subtitle || 'Chillveg 精選款式'
               });
               existingMap[sKey] = true;
+              if (draftDeletedKeys[sKey]) {
+                delete draftDeletedKeys[sKey];
+              }
               addedCount++;
             }
           }
@@ -1103,6 +1118,63 @@
     xhr.send();
   }
 
+  function cloneMap(obj) {
+    var copy = {};
+    var k;
+    for (k in obj) {
+      if (Object.prototype.hasOwnProperty.call(obj, k)) {
+        copy[k] = obj[k];
+      }
+    }
+    return copy;
+  }
+
+  // 開機及每 4 小時自動重整後，靜默檢查 catalog.json 並自動加入網店新上架產品（不恢復已刪除相片）
+  function autoSyncCatalogOnBoot() {
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', 'catalog.json?t=' + (new Date()).getTime(), true);
+    xhr.onreadystatechange = function () {
+      if (xhr.readyState !== 4 || xhr.status < 200 || xhr.status >= 300) return;
+      try {
+        var data = JSON.parse(xhr.responseText);
+        var scanned = (data && data.photos) ? data.photos : [];
+        if (!scanned.length) return;
+
+        var existingMap = {};
+        var k;
+        for (k = 0; k < photos.length; k++) {
+          existingMap[getPhotoKey(photos[k])] = true;
+        }
+
+        var addedCount = 0;
+        for (k = 0; k < scanned.length; k++) {
+          var sItem = scanned[k];
+          var sKey = getPhotoKey(sItem);
+          if (!sKey || existingMap[sKey] || deletedKeys[sKey]) continue;
+          photos.push({
+            src: sItem.src,
+            caption: sItem.caption || '',
+            price: sItem.price || '',
+            subtitle: sItem.subtitle || 'Chillveg 精選款式'
+          });
+          existingMap[sKey] = true;
+          addedCount++;
+        }
+
+        if (addedCount > 0) {
+          saveLocalOverrides();
+          if (btnCatalogCount) {
+            btnCatalogCount.innerHTML = '共 ' + photos.length + ' 款';
+          }
+          if (currentIndex >= 0 && counterEl) {
+            counterEl.innerHTML = (currentIndex + 1) + ' / ' + photos.length;
+          }
+        }
+      } catch (e) {}
+    };
+    xhr.send();
+  }
+
   function openAdminModal() {
     if (isModalOpen) closeQrModal();
     isAdminOpen = true;
@@ -1112,6 +1184,7 @@
     draftDisplayMode = displayMode;
     draftTheme = currentTheme;
     draftPhotos = clonePhotos(photos);
+    draftDeletedKeys = cloneMap(deletedKeys);
     renderAdminToggleBtn();
     renderAdminOptionPills();
     adminScanStatus.innerHTML = '目前共 ' + draftPhotos.length + ' 張相片・可掃描網店最新產品';
@@ -1152,6 +1225,7 @@
     applyDisplayMode();
     applyTheme(currentTheme);
     photos = clonePhotos(draftPhotos);
+    deletedKeys = cloneMap(draftDeletedKeys);
     if (btnCatalogCount) {
       btnCatalogCount.innerHTML = '共 ' + photos.length + ' 款';
     }
@@ -1172,6 +1246,7 @@
     draftDisplayMode = displayMode;
     draftTheme = currentTheme;
     draftPhotos = clonePhotos(photos);
+    draftDeletedKeys = {};
     renderAdminToggleBtn();
     renderAdminOptionPills();
     adminScanStatus.innerHTML = '已還原預設 ' + draftPhotos.length + ' 張相片';
@@ -1285,6 +1360,10 @@
         syncInputsToDraft();
         var delIdx = Number(target.getAttribute('data-del-idx'));
         if (delIdx >= 0 && delIdx < draftPhotos.length) {
+          var removedKey = getPhotoKey(draftPhotos[delIdx]);
+          if (removedKey) {
+            draftDeletedKeys[removedKey] = true;
+          }
           draftPhotos.splice(delIdx, 1);
           buildAdminList();
           adminScanStatus.innerHTML = '已移除 1 張，剩餘 ' + draftPhotos.length + ' 張（按「儲存」生效）';
@@ -1531,6 +1610,8 @@
     bindEvents();
     setupAutoReload();
     showSlide(0);
+    // 背景自動同步最新網店上架產品（尊重已刪除紀錄）
+    setTimeout(autoSyncCatalogOnBoot, 1200);
   }
 
   if (document.readyState === 'complete' || document.readyState === 'interactive') {
